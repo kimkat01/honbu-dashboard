@@ -297,6 +297,8 @@
     if(yes(r['定員90人以下加配'])) ad.push(['定員90人以下加配',1]);
     if(yes(r['標準時間認定加配'])) ad.push(['標準時間認定加配',1]);
     if(yes(r['定員90人以下加配'])&&yes(r['標準時間認定加配'])) ad.push(['非常勤加配',1]);
+    // 加配の人数（2026-11-29〜、計算データの kahai）：障害児・医療的ケア児・自治体独自の加配など
+    try{ const c=r['計算データ']?JSON.parse(r['計算データ']):null; if(c&&c.kahai&&+c.kahai.n>0) ad.push([`加配${c.kahai.note?'（'+c.kahai.note+'）':''}`,+c.kahai.n]); }catch(e){}
     const calc=Math.max(base+ad.reduce((s,x)=>s+x[1],0),2);
     const need=has(r['配置基準必要数'])?num(r['配置基準必要数']):calc;
     return {rows,ad,base,need,typ:/shokibo|小規模/.test(typ)?'小規模保育A型':/kodomo|こども園/.test(typ)?'幼保連携型認定こども園':typ==='ninka'||!typ?'認可保育所':typ,
