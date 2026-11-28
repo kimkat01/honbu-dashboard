@@ -382,6 +382,10 @@
     // レポートの :root の色や文字の指定を、この枠の中だけで効くように :host へ置き換える
     const css=String(d.css||'').replace(/:root\b/g,':host').replace(/(^|[}\s,])(html|body)(?=[\s{,.:#\[])/g,'$1:host');
     root.innerHTML=`<style>${css}\n:host{display:block;background:transparent;color:#1a1a1a}#kpi-embed{background:transparent}</style>${d.html}`;
+    // 定員充足度のカードは、すぐ上の年齢別の表と同じ内容なので外し、残り3枚（人件費率・園の配置・国基準）を横1列に（2026-11-29）
+    const k4=root.querySelector('.k4');
+    if(k4){ [...k4.children].forEach(c=>{ if(!c.classList.contains('kpair')&&/定員充足度/.test(c.textContent)) c.remove(); });
+      const st=document.createElement('style'); st.textContent='.v3 .k4{grid-template-columns:repeat(3,minmax(0,1fr))!important}'; root.appendChild(st); }
     KPI4_FR.remove(); KPI4_FR=null;
     fitKpi4();
   });
@@ -435,7 +439,7 @@
           <tr><th>過不足</th><td id="now-diff">確認中…</td></tr>
           <tr><th><small>参考：申請時に<br>入力された数</small></th><td><small>常勤換算 ${fte}人（${short?diff+'人 不足':'充足'}）</small></td></tr></table>
       </div>
-      <div class="kpi4-cap">月次収支レポート「② 運営の指標」（今日時点）</div>
+      <div class="kpi4-cap">月次収支レポート「② 運営の指標」（今日時点。定員充足度は上の表のとおり）</div>
       <div class="kpi4" id="kpi4"><div class="expl">月次収支レポートを読み込んでいます…</div></div>
       <div class="expl">※常勤換算＝週の所定労働時間÷40時間（週40時間の人が1.0人、週20時間の人が0.5人）。保育士資格があり保育業務に専従している在職職員を合計した数です（職員マスタより。園長・事務・調理などは含みません）。パートは、雇用区分が正規以外、または役職がパート・補助・支援員の人です。必要人数は年齢ごとに「在籍数÷基準」を切り上げて合計しています。</div>`;
     }
