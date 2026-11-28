@@ -109,6 +109,11 @@
   table.unei td.l{text-align:left}
   table.unei tr.ov td{background:#fdf0dc;font-weight:700}
   .mis{color:#b02a2a;font-weight:800}
+  /* 2. 配置基準の確認：月次収支レポートの運営の指標4カードを横1列で（2026-11-28） */
+  .kpi4-cap{margin:8px 0 2px;font-size:12.5px;font-weight:700;color:#444}
+  /* カードは幅1000pxで描いて、枠の幅に合わせて縮める（印刷で幅が変わっても崩れないように）。中身はシャドウDOMに直接描く */
+  .kpi4 .kpi4-in{width:1000px}
+  .kpi4-src{position:absolute;left:-9999px;top:0;width:1000px;height:10px;border:0}
   a.att{color:#2c4fb4;font-weight:700}
 
   /* ログインしていないとき */
@@ -277,9 +282,9 @@
   const HAICHI={S09:'haichi-fureai.html'};
   /* 印刷：長い申請でもA4・1枚に収まるよう、縮小して印刷する */
   const A4H=1110;
-  window.addEventListener('beforeprint',()=>{ const pg=$('page'); pg.style.zoom=''; pg.style.width='794px';
+  window.addEventListener('beforeprint',()=>{ const pg=$('page'); pg.style.zoom=''; pg.style.width='794px'; fitKpi4();
     const h=pg.scrollHeight; pg.style.width=''; if(h>A4H) pg.style.zoom=String(Math.floor(A4H/h*1000)/1000); });
-  window.addEventListener('afterprint',()=>{ $('page').style.zoom=''; });
+  window.addEventListener('afterprint',()=>{ $('page').style.zoom=''; fitKpi4(); });
 
   /* ---- 配置基準（採用申請の画面と同じ計算） ---- */
   function haichi(r){
@@ -315,7 +320,7 @@
     CUR=i; renderList();
     $('empty').classList.add('hidden'); $('page').classList.remove('hidden'); { const hp=HAICHI[String(i.r['施設コード']||'')]; const b=$('btn-haichi'); if(hp){ b.href=hp; b.hidden=false; } else b.hidden=true; }
     $('page').innerHTML=i.kind==='pre'?preDoc(i.r):kDoc(i.r);
-    if(i.kind==='pre'){ const h=haichi(i.r); PRE_CTX={need:h.need,hf:hireFte(i.r),fteApp:num(i.r['現在FTE']),skipped:h.skipped}; fillNowFte(i.r); loadUneiLive(String(i.r['施設コード']||'')); }
+    if(i.kind==='pre'){ const h=haichi(i.r); PRE_CTX={need:h.need,hf:hireFte(i.r),fteApp:num(i.r['現在FTE']),skipped:h.skipped}; fillNowFte(i.r); loadUneiLive(String(i.r['施設コード']||'')); loadKpi4(String(i.r['施設コード']||'')); }
     window.scrollTo({top:0,behavior:'smooth'});
   }
 
@@ -338,7 +343,7 @@
     return uneiTable(u,true)+`
     <table style="margin-top:4px">${u.reason?`<tr><th>数字と違う判定の理由</th><td>${esc(u.reason)}</td></tr>`:''}
       <tr><th>園長の確認</th><td>${u.agreed?'☑ 自園の収支と職員の人数を確認したうえで、採用が必要と判断して申請':'—'}</td></tr></table>
-    <div class="expl">※月次収支レポート「② 運営の指標」の、申請した時点の数字です。適正範囲の上限＝国基準の常勤換算（年齢ごとに在籍÷配置基準を小数で合計）×1.8。人件費率の目安は70%。この常勤換算は月の勤務実績から出した数で、下の「2. 配置基準の確認」の常勤換算（職員マスタの所定労働時間から計算）とは出し方が違います。</div>`;
+    <div class="expl">※月次収支レポート「② 運営の指標」の、申請した時点の数字です。適正範囲の上限＝国基準の常勤換算（年齢ごとに在籍÷配置基準を小数で合計）×係数（月次収支レポートと同じ。いまは1.6）。人件費率の目安は70%。この常勤換算は月の勤務実績から出した数で、下の「2. 配置基準の確認」の常勤換算（職員マスタの所定労働時間から計算）とは出し方が違います。</div>`;
   }
   function uneiTable(u,withAns){
     const n=v=>v==null?'—':v, up=u.up, base=u.base;
@@ -349,7 +354,7 @@
       <tr><th>指標</th><th>数字（${esc(u.month)}）</th><th>目安</th><th>数字での判定</th><th>園長の判定</th></tr>
       <tr><td class="l">定員充足度</td><td class="num">${n(u.capPct)}%（${n(u.enrolled)}／${n(u.capacity)}名${u.elastic?'・弾力'+u.elastic+'名':''}）</td><td>—</td><td>—</td><td>—</td></tr>
       <tr${ovL?' class="ov"':''}><td class="l">人件費率</td><td class="num">${n(u.labor)}%</td><td>${u.laborTarget}%以内</td><td>${u.labor==null?'—':ovL?'目安超え':'目安以内'}</td><td>${ans(u.ansLabor,'高い',ovL)}</td></tr>
-      <tr${ovN(u.staff)?' class="ov"':''}><td class="l">保育士の配置</td><td class="num">${n(u.staff)}名</td><td rowspan="2">${u.baseFte!=null?`国基準 ${n(u.baseHead)}名<br>（常勤換算 ${u.baseFte}名）`:`国基準 ${n(base)}名`}<br>適正 ${n(up)}名まで</td><td>${jn(u.staff)}</td><td rowspan="2">${ans(u.ansStaff,'多い',ovN(u.staff)||ovN(u.fte))}</td></tr>
+      <tr><td class="l">保育士の配置</td><td class="num">${n(u.staff)}名</td><td rowspan="2">${u.baseFte!=null?`国基準 ${n(u.baseHead)}名<br>（常勤換算 ${u.baseFte}名）`:`国基準 ${n(base)}名`}<br>適正 ${n(up)}名まで</td><td><small>（判定は常勤換算で）</small></td><td rowspan="2">${ans(u.ansStaff,'多い',ovN(u.fte))}</td></tr>
       <tr${ovN(u.fte)?' class="ov"':''}><td class="l">常勤換算</td><td class="num">${n(u.fte)}名</td><td>${jn(u.fte)}</td></tr>
     </table>`;
   }
@@ -360,10 +365,38 @@
     const box=$('unei-live'); if(!box||!LIVE_FR||ev.source!==LIVE_FR.contentWindow) return;
     if(box.dataset.done) return; box.dataset.done='1';
     const u=ev.data;
-    box.innerHTML=u.ok?uneiTable(u,false)+`<div class="expl">※この申請は運営状況の確認を入れる前（2026年11月28日より前）に出されたため、園長の判定はありません。上は<b>今日時点</b>の月次収支レポート「② 運営の指標」の数字（参考）です。適正範囲の上限＝国基準の常勤換算×1.8。人件費率の目安は70%。</div>`
+    box.innerHTML=u.ok?uneiTable(u,false)+`<div class="expl">※この申請は運営状況の確認を入れる前（2026年11月28日より前）に出されたため、園長の判定はありません。上は<b>今日時点</b>の月次収支レポート「② 運営の指標」の数字（参考）です。適正範囲の上限＝国基準の常勤換算×係数（いまは1.6）。配置の判定は常勤換算で行います。人件費率の目安は70%。</div>`
       :`<div class="expl">この申請は運営状況の確認を入れる前（2026年11月28日より前）の申請です。月次収支レポートにこの園の数字がまだないため、参考の数字も出せません。</div>`;
     const sm=document.querySelector('#unei-sum'); if(sm) sm.textContent=u.ok?'参考：今日時点の数字（園長の判定なし）':'';
   });
+  /* 2. の4カード：月次収支レポートを ?kpi=1&row=1 で読み込み、高さを合わせる（その園の数字がなければ一言だけ） */
+  let KPI4_FR=null;
+  window.addEventListener('message',ev=>{
+    if(ev.origin!==location.origin||!ev.data||ev.data.type!=='keiei-kpi'||!KPI4_FR||ev.source!==KPI4_FR.contentWindow) return;
+    const box=$('kpi4'); if(!box||box.dataset.done) return;
+    const d=ev.data;
+    if(!d.ok||!d.html){ box.dataset.done='1'; box.innerHTML='<div class="expl">月次収支レポートにこの園の数字がまだありません。</div>'; const c=document.querySelector('.kpi4-cap'); if(c) c.hidden=true; KPI4_FR.remove(); return; }
+    box.dataset.done='1'; box.innerHTML='';
+    const inner=document.createElement('div'); inner.className='kpi4-in'; box.appendChild(inner);
+    const root=inner.attachShadow({mode:'open'});
+    // レポートの :root の色や文字の指定を、この枠の中だけで効くように :host へ置き換える
+    const css=String(d.css||'').replace(/:root\b/g,':host').replace(/(^|[}\s,])(html|body)(?=[\s{,.:#\[])/g,'$1:host');
+    root.innerHTML=`<style>${css}\n:host{display:block;background:transparent;color:#1a1a1a}#kpi-embed{background:transparent}</style>${d.html}`;
+    KPI4_FR.remove(); KPI4_FR=null;
+    fitKpi4();
+  });
+  function fitKpi4(){
+    const box=$('kpi4'), inner=box&&box.querySelector('.kpi4-in'); if(!inner) return;
+    inner.style.zoom=String(Math.min(1,Math.floor(box.clientWidth/1000*1000)/1000));
+  }
+  window.addEventListener('resize',fitKpi4);
+  function loadKpi4(code){
+    const box=$('kpi4'); if(!box) return;
+    KPI4_FR=document.createElement('iframe'); KPI4_FR.className='kpi4-src'; KPI4_FR.setAttribute('aria-hidden','true'); KPI4_FR.tabIndex=-1;
+    KPI4_FR.src='https://kimkat01.github.io/shiodome-knowledge/keiei-dashboard.html?kpi=1&row=1&html=1&garden='+encodeURIComponent(code);
+    document.body.appendChild(KPI4_FR);
+    setTimeout(()=>{ const b=$('kpi4'); if(b&&!b.dataset.done){ b.dataset.done='1'; b.innerHTML='<div class="expl">月次収支レポートを読み込めませんでした。開き直してください。</div>'; } },12000);
+  }
   function loadUneiLive(code){
     const box=$('unei-live'); if(!box) return;
     box.dataset.code=code;
@@ -402,11 +435,8 @@
           <tr><th>過不足</th><td id="now-diff">確認中…</td></tr>
           <tr><th><small>参考：申請時に<br>入力された数</small></th><td><small>常勤換算 ${fte}人（${short?diff+'人 不足':'充足'}）</small></td></tr></table>
       </div>
-      <div class="judge">
-        <div class="box neu" id="judge-now"><div class="k">いま（今日時点）</div><div class="v">確認中…</div></div>
-        <div class="box neu" style="flex:1.6"><div class="k">現状の保育士（職員マスタ・今日時点）</div><div id="now-staff" class="expl">確認中…</div></div>
-        <div class="box neu" id="judge-after"><div class="k">採用後の見込み</div><div class="v">確認中…</div></div>
-      </div>
+      <div class="kpi4-cap">月次収支レポート「② 運営の指標」（今日時点）</div>
+      <div class="kpi4" id="kpi4"><div class="expl">月次収支レポートを読み込んでいます…</div></div>
       <div class="expl">※常勤換算＝週の所定労働時間÷40時間（週40時間の人が1.0人、週20時間の人が0.5人）。保育士資格があり保育業務に専従している在職職員を合計した数です（職員マスタより。園長・事務・調理などは含みません）。パートは、雇用区分が正規以外、または役職がパート・補助・支援員の人です。必要人数は年齢ごとに「在籍数÷基準」を切り上げて合計しています。</div>`;
     }
     return head('採用前申請 確認表',r,'申請ID',`申請者：${esc(r['申請者（園長）']||'')}（園長）`)+`
@@ -466,7 +496,7 @@
         +(pl&&ps?`<br><small>パートのうち<br>・長時間（週30時間以上）${pl.n}人（${f2(pl.fte)}）<br>・短時間（週30時間未満）${ps.n}人（${f2(ps.fte)}）${s.noHours?`<br>・週の時間が未入力 ${s.noHours}人`:''}</small>`:'');
       judge(Number(s.total.fte),'今日時点');
       const notes=[]; if(s.noHours) notes.push(`週の時間が未入力 ${s.noHours}人（常勤換算に入っていません）`); if(s.excluded) notes.push(`対象外 ${s.excluded}人（育休中など）`); if(s.others) notes.push(`保育士として数えない職員 ${s.others}人（園長・事務・調理など）`);
-      box().innerHTML=`<table style="margin-top:4px;background:#fff"><tr><th style="width:auto"></th><th style="width:auto;text-align:center">人数</th><th style="width:auto;text-align:center">常勤換算</th></tr>
+      if(box()) box().innerHTML=`<table style="margin-top:4px;background:#fff"><tr><th style="width:auto"></th><th style="width:auto;text-align:center">人数</th><th style="width:auto;text-align:center">常勤換算</th></tr>
         <tr><td>正規職員</td><td class="num">${s.seiki.n}人</td><td class="num">${s.seiki.fte}</td></tr>
         <tr><td>パート</td><td class="num">${s.part.n}人</td><td class="num">${s.part.fte}</td></tr>
         <tr><th>合計</th><th class="num">${s.total.n}人</th><th class="num">${s.total.fte}</th></tr></table>
