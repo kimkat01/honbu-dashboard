@@ -440,7 +440,10 @@
           <tr><th>現状の常勤換算<br><small>（職員マスタ・今日時点）</small></th><td id="now-fte">確認中…</td></tr>
           <tr><th>過不足</th><td id="now-diff">確認中…</td></tr>
           <tr><th><small>参考：申請時に<br>入力された数</small></th><td><small>常勤換算 ${fte}人（${short?diff+'人 不足':'充足'}）</small></td></tr>
-          ${(()=>{ try{ const c=r['計算データ']?JSON.parse(r['計算データ']):null; return c&&c.plusReason?`<tr><th>常勤換算がプラスでも<br>やむを得ない理由</th><td>${esc(c.plusReason)}</td></tr>`:''; }catch(e){ return ''; } })()}</table>
+          ${(()=>{ try{ const c=r['計算データ']?JSON.parse(r['計算データ']):null; if(!c) return '';
+            // 募集する理由（2026-11-29〜、1つの欄）：常勤換算がプラスだったかも並べて出す
+            if(c.overReason&&c.overReason.text) return `<tr><th>募集する理由${c.overReason.plus?`<br><small class="mis">常勤換算 ${esc(c.overReason.plusN)}名プラス</small>`:''}</th><td>${esc(c.overReason.text)}</td></tr>`;
+            return c.plusReason?`<tr><th>常勤換算がプラスでも<br>やむを得ない理由</th><td>${esc(c.plusReason)}</td></tr>`:''; }catch(e){ return ''; } })()}</table>
       </div>
       <div class="kpi4-cap">月次収支レポート「② 運営の指標」（今日時点。定員充足度は上の表のとおり）</div>
       <div class="kpi4" id="kpi4"><div class="expl">月次収支レポートを読み込んでいます…</div></div>
