@@ -98,7 +98,8 @@
   .judge .box.ng{border-color:#b02a2a;color:#b02a2a;background:#fdf3f3}
   .judge .box.neu{border-color:#3a63d8;color:#1b2340;background:#f4f7fe}
   .expl{font-size:12.5px;font-weight:700;color:#222;margin-top:4px;line-height:1.5}
-  .two{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+  .two{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:stretch}
+  .two>table{height:100%}   /* 左右の表の下をそろえる（2026-11-29） */
   table.grid{width:auto}
   table.grid th,table.grid td{padding:4px 6px}
   @media (max-width:600px){.two{grid-template-columns:1fr}}
@@ -377,7 +378,7 @@
     if(ev.origin!==location.origin||!ev.data||ev.data.type!=='keiei-kpi'||!KPI4_FR||ev.source!==KPI4_FR.contentWindow) return;
     const box=$('kpi4'); if(!box||box.dataset.done) return;
     const d=ev.data;
-    if(!d.ok||!d.html){ box.dataset.done='1'; const fx=$('fte-expl'); if(fx) fx.textContent='※常勤換算＝週の所定労働時間÷40時間。保育士資格があり保育業務に専従している在職職員の合計です（職員マスタより）。必要人数は、年齢ごとに「在籍数÷基準」を切り上げて合計しています。'; box.innerHTML='<div class="expl">月次収支レポートにこの園の数字がまだありません。</div>'; const c=document.querySelector('.kpi4-cap'); if(c) c.hidden=true; KPI4_FR.remove(); return; }
+    if(!d.ok||!d.html){ box.dataset.done='1'; box.innerHTML='<div class="expl">月次収支レポートにこの園の数字がまだありません。</div>'; const c=document.querySelector('.kpi4-cap'); if(c) c.hidden=true; KPI4_FR.remove(); return; }
     box.dataset.done='1'; box.innerHTML='';
     applyReportFte(d);
     const inner=document.createElement('div'); inner.className='kpi4-in'; box.appendChild(inner);
@@ -473,7 +474,7 @@
       </div>
       <div class="kpi4-cap">月次収支レポート「② 運営の指標」（今日時点。定員充足度は上の表のとおり）</div>
       <div class="kpi4" id="kpi4"><div class="expl">月次収支レポートを読み込んでいます…</div></div>
-      <div class="expl" id="fte-expl">※常勤換算は月次収支レポートと同じ数です（その月の勤務実績から計算した保育士の常勤換算）。目安の上限＝国基準の常勤換算×係数。必要人数は、年齢ごとに「在籍数÷基準」を切り上げて合計しています。</div>`;
+      `;
     }
     return head('採用前申請 確認表',r,'申請ID',`申請者：${esc(r['申請者（園長）']||'')}（園長）`)+`
       <div class="sum">
