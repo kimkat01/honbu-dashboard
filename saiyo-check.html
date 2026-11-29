@@ -322,7 +322,7 @@
     CUR=i; renderList();
     $('empty').classList.add('hidden'); $('page').classList.remove('hidden'); { const hp=HAICHI[String(i.r['施設コード']||'')]; const b=$('btn-haichi'); if(hp){ b.href=hp; b.hidden=false; } else b.hidden=true; }
     $('page').innerHTML=i.kind==='pre'?preDoc(i.r):kDoc(i.r);
-    if(i.kind==='pre'){ const h=haichi(i.r); PRE_CTX={need:h.need,hf:hireFte(i.r),fteApp:num(i.r['現在FTE']),skipped:h.skipped}; REPORT_FTE=null; fillNowFte(i.r); loadKpi4(String(i.r['施設コード']||'')); }
+    if(i.kind==='pre'){ const h=haichi(i.r); PRE_CTX={need:h.need,hf:hireFte(i.r),fteApp:num(i.r['現在FTE']),skipped:h.skipped}; fillNowFte(i.r); loadKpi4(String(i.r['施設コード']||'')); }
     window.scrollTo({top:0,behavior:'smooth'});
   }
 
@@ -377,9 +377,8 @@
     if(ev.origin!==location.origin||!ev.data||ev.data.type!=='keiei-kpi'||!KPI4_FR||ev.source!==KPI4_FR.contentWindow) return;
     const box=$('kpi4'); if(!box||box.dataset.done) return;
     const d=ev.data;
-    if(!d.ok||!d.html){ box.dataset.done='1'; const fx=$('fte-expl'); if(fx) fx.textContent='※常勤換算＝週の所定労働時間÷40時間。保育士資格があり保育業務に専従している在職職員の合計です（職員マスタより）。必要人数は、年齢ごとに「在籍数÷基準」を切り上げて合計しています。'; box.innerHTML='<div class="expl">月次収支レポートにこの園の数字がまだありません。</div>'; const c=document.querySelector('.kpi4-cap'); if(c) c.hidden=true; KPI4_FR.remove(); return; }
+    if(!d.ok||!d.html){ box.dataset.done='1'; box.innerHTML='<div class="expl">月次収支レポートにこの園の数字がまだありません。</div>'; const c=document.querySelector('.kpi4-cap'); if(c) c.hidden=true; KPI4_FR.remove(); return; }
     box.dataset.done='1'; box.innerHTML='';
-    applyReportFte(d);
     const inner=document.createElement('div'); inner.className='kpi4-in'; box.appendChild(inner);
     const root=inner.attachShadow({mode:'open'});
     // レポートの :root の色や文字の指定を、この枠の中だけで効くように :host へ置き換える
@@ -392,20 +391,6 @@
     KPI4_FR.remove(); KPI4_FR=null;
     fitKpi4();
   });
-  /* 右上の表（現状の常勤換算・過不足）を、下のカードと同じ月次収支レポートの数にそろえる（2026-11-29） */
-  let REPORT_FTE=null;
-  function applyReportFte(d){
-    if(d.fte==null) return;
-    REPORT_FTE=d;
-    const c=PRE_CTX, th=$('now-fte-th'), el=$('now-fte'), nd=$('now-diff'), hs=$('haichi-sum');
-    if(th) th.innerHTML=`現状の常勤換算<br><small>（月次収支レポート・${esc(d.month)}）</small>`;
-    if(el) el.innerHTML=`<b>${d.fte}人</b>${d.staff!=null?`<br><small>保育士の配置 ${d.staff}名</small>`:''}`;
-    if(!c||c.skipped) return;
-    const diff=r1(c.need-d.fte), plus=(d.up!=null&&d.fte>d.up)?r1(d.fte-d.up):0;
-    if(nd) nd.innerHTML=diff>0?`<b style="color:#b02a2a">${diff}人 不足</b>`
-      :`<b style="color:#17784a">充足（余裕 ${Math.abs(diff)}人）</b>`+(plus?`<br><b style="color:#b02a2a">常勤換算 ${plus}名プラス</b><br><small>目安の上限 ${d.up}名（国基準の常勤換算 ${d.baseFte!=null?d.baseFte:d.base}名×係数）</small>`:'');
-    if(hs) hs.textContent=`必要 ${c.need}人 ／ 現状 ${d.fte}人（${diff>0?diff+'人不足':plus?'充足・常勤換算 '+plus+'名プラス':'充足'}）`;
-  }
   function fitKpi4(){
     const box=$('kpi4'), inner=box&&box.querySelector('.kpi4-in'); if(!inner) return;
     inner.style.zoom=String(Math.min(1,Math.floor(box.clientWidth/1000*1000)/1000));
@@ -452,14 +437,18 @@
           <tr><th colspan="4" style="text-align:left">必要な保育士（常勤換算）</th><th class="num">${h.need}人</th></tr></table>
         <table><tr><th>施設種別</th><td>${esc(h.typ)}</td></tr>
           <tr><th>必要数</th><td><b>${h.need}人</b></td></tr>
-          <tr><th id="now-fte-th">現状の常勤換算<br><small>（職員マスタ・今日時点）</small></th><td id="now-fte">確認中…</td></tr>
+          <tr><th>現状の常勤換算<br><small>（職員マスタ・今日時点）</small></th><td id="now-fte">確認中…</td></tr>
           <tr><th>過不足</th><td id="now-diff">確認中…</td></tr>
           <tr><th><small>参考：申請時に<br>入力された数</small></th><td><small>常勤換算 ${fte}人（${short?diff+'人 不足':'充足'}）</small></td></tr>
           ${(()=>{ try{ const c=r['計算データ']?JSON.parse(r['計算データ']):null; return c&&c.plusReason?`<tr><th>常勤換算がプラスでも<br>やむを得ない理由</th><td>${esc(c.plusReason)}</td></tr>`:''; }catch(e){ return ''; } })()}</table>
       </div>
       <div class="kpi4-cap">月次収支レポート「② 運営の指標」（今日時点。定員充足度は上の表のとおり）</div>
       <div class="kpi4" id="kpi4"><div class="expl">月次収支レポートを読み込んでいます…</div></div>
-      <div class="expl" id="fte-expl">※常勤換算は月次収支レポートと同じ数です（その月の勤務実績から計算した保育士の常勤換算）。目安の上限＝国基準の常勤換算×係数。必要人数は、年齢ごとに「在籍数÷基準」を切り上げて合計しています。</div>
+      <div class="expl">※常勤換算＝週の所定労働時間÷40時間（週40時間の人が1.0人、週20時間の人が0.5人）。保育士資格があり保育業務に専従している在職職員を合計した数です（職員マスタより。園長・事務・調理などは含みません）。パートは、雇用区分が正規以外、または役職がパート・補助・支援員の人です。必要人数は年齢ごとに「在籍数÷基準」を切り上げて合計しています。</div>`;
+    }
+    return head('採用前申請 確認表',r,'申請ID',`申請者：${esc(r['申請者（園長）']||'')}（園長）`)+`
+      <div class="sum">
+        <div><div class="k">職種</div><div class="v">${esc(job)}</div></div>
         <div><div class="k">採用予定人数</div><div class="v">${esc(r['採用予定人数']||'')}人</div></div>
         <div><div class="k">入職希望</div><div class="v">${esc(ym(r['入職希望日'])||r['採用希望時期']||'—')}</div></div>
         <div><div class="k">年間人件費（${esc(r['採用予定人数']||1)}人分）</div><div class="v">${annual?yen(annual):'—'}</div></div>
@@ -492,7 +481,6 @@
     if(!code||!el()) return;
     /* 判定は「今日の職員マスタ」の常勤換算で行う（2026-11-25 理事長の方針）。読めないときだけ申請時の数で出す */
     const judge=(cur,label)=>{
-      if(REPORT_FTE) return;
       const c=PRE_CTX; if(!c||c.skipped) return;
       const d=r1(c.need-cur), after=r1(cur+c.hf.total), da=r1(c.need-after);
       const txt=x=>x>0?x+'人 不足':'充足';
@@ -502,7 +490,7 @@
       const nd=$('now-diff'); if(nd) nd.innerHTML=`<b style="color:${d>0?'#b02a2a':'#17784a'}">${d>0?d+'人 不足':'充足（余裕 '+Math.abs(d)+'人）'}</b>`;
       const hs=$('haichi-sum'); if(hs) hs.textContent=`必要 ${c.need}人 ／ 現状 ${cur}人（${d>0?d+'人不足':'充足'}）`;
     };
-    const fail=msg=>{ if(REPORT_FTE) return; if(el()) el().innerHTML=`<span class="note">${msg}</span>`; if(box()) box().innerHTML=`<span class="note">${msg}</span>`;
+    const fail=msg=>{ if(el()) el().innerHTML=`<span class="note">${msg}</span>`; if(box()) box().innerHTML=`<span class="note">${msg}</span>`;
       if(PRE_CTX){ judge(PRE_CTX.fteApp,'申請時の数'); } };
     const f2=v=>Number(v||0).toFixed(2);
     const show=s0=>{
@@ -510,7 +498,6 @@
       const s=s0&&s0.total?{...s0,seiki:{...s0.seiki,fte:f2(s0.seiki.fte)},part:{...s0.part,fte:f2(s0.part.fte)},total:{...s0.total,fte:f2(s0.total.fte)}}:s0;
       if(!s||!s.total||!s.total.n){ fail('職員マスタに未登録'); return; }
       const pl=s0.part&&s0.part.long, ps=s0.part&&s0.part.short;
-      if(REPORT_FTE) return;   // 月次収支レポートの数を出しているときは上書きしない（2026-11-29）
       el().innerHTML=`<b>${s.total.fte}人</b><br><small>正規 ${s.seiki.n}人（${s.seiki.fte}）＋パート ${s.part.n}人（${s.part.fte}）</small>`
         +(pl&&ps?`<br><small>パートのうち<br>・長時間（週30時間以上）${pl.n}人（${f2(pl.fte)}）<br>・短時間（週30時間未満）${ps.n}人（${f2(ps.fte)}）${s.noHours?`<br>・週の時間が未入力 ${s.noHours}人`:''}</small>`:'');
       judge(Number(s.total.fte),'今日時点');
@@ -521,7 +508,6 @@
         <tr><th>合計</th><th class="num">${s.total.n}人</th><th class="num">${s.total.fte}</th></tr></table>
         ${notes.length?`<div class="expl">${notes.map(esc).join('／')}</div>`:''}`;
     };
-    if(REPORT_FTE) return;
     if(code in fteCache){ show(fteCache[code]); return; }
     if(/^__/.test(SUMMARY_GAS)){ fail('準備中'); return; }
     fetch(SUMMARY_GAS+'?action=summary&facility='+encodeURIComponent(code)+'&t='+Date.now(),{redirect:'follow'}).then(x=>x.text()).then(t=>{
