@@ -322,7 +322,7 @@
     CUR=i; renderList();
     $('empty').classList.add('hidden'); $('page').classList.remove('hidden'); { const hp=HAICHI[String(i.r['施設コード']||'')]; const b=$('btn-haichi'); if(hp){ b.href=hp; b.hidden=false; } else b.hidden=true; }
     $('page').innerHTML=i.kind==='pre'?preDoc(i.r):kDoc(i.r);
-    if(i.kind==='pre'){ const h=haichi(i.r); PRE_CTX={need:h.need,hf:hireFte(i.r),fteApp:num(i.r['現在FTE']),skipped:h.skipped}; fillNowFte(i.r); loadUneiLive(String(i.r['施設コード']||'')); loadKpi4(String(i.r['施設コード']||'')); }
+    if(i.kind==='pre'){ const h=haichi(i.r); PRE_CTX={need:h.need,hf:hireFte(i.r),fteApp:num(i.r['現在FTE']),skipped:h.skipped}; fillNowFte(i.r); loadKpi4(String(i.r['施設コード']||'')); }
     window.scrollTo({top:0,behavior:'smooth'});
   }
 
@@ -345,7 +345,7 @@
     return uneiTable(u,true)+`
     <table style="margin-top:4px">${u.reason?`<tr><th>数字と違う判定の理由</th><td>${esc(u.reason)}</td></tr>`:''}
       <tr><th>園長の確認</th><td>${u.agreed?'☑ 自園の収支と職員の人数を確認したうえで、採用が必要と判断して申請':'—'}</td></tr></table>
-    <div class="expl">※月次収支レポート「② 運営の指標」の、申請した時点の数字です。適正範囲の上限＝国基準の常勤換算（年齢ごとに在籍÷配置基準を小数で合計）×係数（月次収支レポートと同じ。いまは1.6）。人件費率の目安は70%。この常勤換算は月の勤務実績から出した数で、下の「2. 配置基準の確認」の常勤換算（職員マスタの所定労働時間から計算）とは出し方が違います。</div>`;
+    <div class="expl">※月次収支レポート「② 運営の指標」の、申請した時点の数字です。適正範囲の上限＝国基準の常勤換算（年齢ごとに在籍÷配置基準を小数で合計）×係数（月次収支レポートと同じ。いまは1.6）。人件費率の目安は70%。この常勤換算は月の勤務実績から出した数で、下の「1. 配置基準の確認」の常勤換算（職員マスタの所定労働時間から計算）とは出し方が違います。</div>`;
   }
   function uneiTable(u,withAns){
     const n=v=>v==null?'—':v, up=u.up, base=u.base;
@@ -454,13 +454,12 @@
         <div><div class="k">年間人件費（${esc(r['採用予定人数']||1)}人分）</div><div class="v">${annual?yen(annual):'—'}</div></div>
         <div><div class="k">人件費率${annual?'（現状→採用後）':''}</div><div class="v">${jk.sum}</div></div>
       </div>
-      <h3>1. 自園の運営状況<small id="unei-sum">${esc(uneiSum(r))}</small></h3>
-      ${uneiHtml(r)}
-      <h3>2. 配置基準の確認<small id="haichi-sum">${esc(r['配置基準の確認']||'')}</small></h3>
+      <!-- 「1. 自園の運営状況」は、2. の運営の指標カードと重なるため外した（2026-11-29） -->
+      <h3>1. 配置基準の確認<small id="haichi-sum">${esc(r['配置基準の確認']||'')}</small></h3>
       ${h_html}
-      <h3>3. 求人の条件</h3>
+      <h3>2. 求人の条件</h3>
       <table>${row('給与',r['給与'])}${row('勤務時間',r['勤務時間'])}${row('待遇',r['待遇'])}${row('応募条件',r['応募条件'])}</table>
-      <h3>4. 費用</h3>
+      <h3>3. 費用</h3>
       <table>
         ${row('想定年収（1人）',has(r['想定年収（1人）'])?yen(r['想定年収（1人）']):'')}
         ${row('年収の内訳',r['人件費シミュレーション内訳'])}
@@ -471,7 +470,7 @@
         ${annual?`<tr><th>初年度の合計（最大）</th><td><b>${yen(annual+fee)}</b>（年間人件費＋採用経費）</td></tr>`:''}
         ${jk.rows}
       </table>
-      <h3>5. 本部の判断</h3>
+      <h3>4. 本部の判断</h3>
       <table class="memo"><tr><th>判定</th><td>${esc(stText(r['ステータス']))}${has(r['本部確認者'])?'　確認者：'+esc(r['本部確認者']):''}${has(r['本部確認日時'])?'　'+esc(r['本部確認日時']):''}　　□ 可決　　□ 相談</td></tr>
         <tr><th>本部コメント</th><td>${esc(r['本部コメント']||'')}</td></tr></table>`;
   }
