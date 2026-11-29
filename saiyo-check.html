@@ -208,14 +208,14 @@
     const j=JINKEN[String(code||'')];
     const pc=v=>v.toFixed(1)+'%';
     const cls=v=>v>JINKEN_TARGET?'bad':'ok';
-    if(!j) return {sum:'—',rows:'<tr><th>人件費率</th><td>月次収支レポートにまだ数字がありません</td></tr>'};
+    if(!j) return {sum:'—',rows:''};
     const month=j.lab/j.inc*100, base=j.cum?j.cum.v:month;
     const add=annual?annual/(j.inc*12)*100:0, after=base+add;
     const now=`<b class="${cls(base)}" style="color:${base>JINKEN_TARGET?'#b02a2a':'#17784a'}">${pc(base)}</b>`;
     let rows=`<tr><th>人件費率（現状）</th><td>${now}　${j.cum?esc(j.cum.label)+'。':''}${j.bud?'年間予算 '+pc(j.bud)+'。':''}目安 ${JINKEN_TARGET}%<br><small>${esc(j.m)}の単月：${pc(month)}（人件費 ${yen(j.lab)} ÷ 収入 ${yen(j.inc)}）</small></td></tr>`;
     if(annual) rows+=`<tr><th>人件費率（採用後の見込み）</th><td><b style="color:${after>JINKEN_TARGET?'#b02a2a':'#17784a'}">${pc(after)}</b>（＋${add.toFixed(1)}ポイント）<br><small>年間人件費 ${yen(annual)} ÷ 年間収入の見込み ${yen(j.inc*12)}（${esc(j.m)}の収入×12）を足した数</small></td></tr>`;
     const sum=`<span class="${cls(base)}">${pc(base)}</span>${annual?` <span class="to">→</span> <span class="${cls(after)}">${pc(after)}</span>`:''}`;
-    return {sum,rows};
+    return {sum,rows:''};   // 「費用」の表の人件費率2行は出さない（2026-11-29）。上のまとめ欄の人件費率だけ残す
   }
   const $=id=>document.getElementById(id);
   const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
