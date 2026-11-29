@@ -283,7 +283,7 @@
   /* 印刷：長い申請でもA4・1枚に収まるよう、縮小して印刷する */
   const A4H=1110;
   window.addEventListener('beforeprint',()=>{ const pg=$('page'); pg.style.zoom=''; pg.style.width='794px'; fitKpi4();
-    const h=pg.scrollHeight; pg.style.width=''; if(h>A4H) pg.style.zoom=String(Math.floor(A4H/h*1000)/1000); });
+    const h=pg.scrollHeight; pg.style.width=''; if(h>A4H) pg.style.zoom=String(Math.floor(A4H/h*0.97*1000)/1000); });
   window.addEventListener('afterprint',()=>{ $('page').style.zoom=''; fitKpi4(); });
 
   /* ---- 配置基準（採用申請の画面と同じ計算） ---- */
@@ -387,6 +387,8 @@
     root.innerHTML=`<style>${css}\n:host{display:block;background:transparent;color:#1a1a1a}#kpi-embed{background:transparent}</style>${d.html}`;
     // 定員充足度のカードは、すぐ上の年齢別の表と同じ内容なので外し、残り3枚（人件費率・園の配置・国基準）を横1列に（2026-11-29）
     const k4=root.querySelector('.k4');
+    // 「園の配置」カードの下の説明から、常勤換算の内訳（右上の表へ移したもの）を外し、「保育士：…」の行だけ残す
+    if(d.fteNote||d.extraNote) root.querySelectorAll('.kf.l').forEach(el=>{ const h=el.innerHTML; const i=h.indexOf('<br>常勤換算：'); if(i>=0) el.innerHTML=h.slice(0,i); });
     if(k4){ [...k4.children].forEach(c=>{ if(!c.classList.contains('kpair')&&/定員充足度/.test(c.textContent)) c.remove(); });
       const st=document.createElement('style'); st.textContent='.v3 .k4{grid-template-columns:repeat(3,minmax(0,1fr))!important}'; root.appendChild(st); }
     KPI4_FR.remove(); KPI4_FR=null;
@@ -399,11 +401,14 @@
     REPORT_FTE=d;
     const c=PRE_CTX, th=$('now-fte-th'), el=$('now-fte'), nd=$('now-diff'), hs=$('haichi-sum');
     if(th) th.innerHTML=`現状の常勤換算<br><small>（月次収支レポート・${esc(d.month)}）</small>`;
+    // 「園の配置」カード下の「常勤換算：常勤○名×…」と補足を、右上の表の「常勤換算の内訳」へ移す（中身はレポートが組み立てた文のまま）
+    const fr=$('fte-note-row'), fn=$('fte-note');
+    if(fr&&fn&&(d.fteNote||d.extraNote)){ fn.innerHTML='<small>'+[d.fteNote,d.extraNote].filter(Boolean).join('<br>')+'</small>'; fr.hidden=false; }
     if(el) el.innerHTML=`<b>${d.fte}人</b>${d.staff!=null?`<br><small>保育士の配置 ${d.staff}名</small>`:''}`;
     if(!c||c.skipped) return;
     const diff=r1(c.need-d.fte), plus=(d.up!=null&&d.fte>d.up)?r1(d.fte-d.up):0;
     if(nd) nd.innerHTML=diff>0?`<b style="color:#b02a2a">${diff}人 不足</b>`
-      :`<b style="color:#17784a">充足（余裕 ${Math.abs(diff)}人）</b>`+(plus?`<br><b style="color:#b02a2a">常勤換算 ${plus}名プラス</b><br><small>目安の上限 ${d.up}名（国基準の常勤換算 ${d.baseFte!=null?d.baseFte:d.base}名×係数）</small>`:'');
+      :`<b style="color:#17784a">充足（余裕 ${Math.abs(diff)}人）</b>`+(plus?`<br><b style="color:#b02a2a">常勤換算 ${plus}名プラス</b> <small>（上限 ${d.up}名）</small>`:'');
     if(hs) hs.textContent=`必要 ${c.need}人 ／ 現状 ${d.fte}人（${diff>0?diff+'人不足':plus?'充足・常勤換算 '+plus+'名プラス':'充足'}）`;
   }
   function fitKpi4(){
@@ -454,6 +459,7 @@
           <tr><th>必要数</th><td><b>${h.need}人</b></td></tr>
           <tr><th id="now-fte-th">現状の常勤換算<br><small>（職員マスタ・今日時点）</small></th><td id="now-fte">確認中…</td></tr>
           <tr><th>過不足</th><td id="now-diff">確認中…</td></tr>
+          <tr id="fte-note-row" hidden><th>常勤換算の内訳<br><small>（月次収支レポート）</small></th><td id="fte-note"></td></tr>
           ${(()=>{ try{ const c=r['計算データ']?JSON.parse(r['計算データ']):null; return c&&c.plusReason?`<tr><th>常勤換算がプラスでも<br>やむを得ない理由</th><td>${esc(c.plusReason)}</td></tr>`:''; }catch(e){ return ''; } })()}</table>
       </div>
       <div class="kpi4-cap">月次収支レポート「② 運営の指標」（今日時点。定員充足度は上の表のとおり）</div>
