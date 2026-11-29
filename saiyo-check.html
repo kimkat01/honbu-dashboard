@@ -390,7 +390,16 @@
     // 「園の配置」カードの下の説明から、常勤換算の内訳（右上の表へ移したもの）を外し、「保育士：…」の行だけ残す
     if(d.fteNote||d.extraNote) root.querySelectorAll('.kf.l').forEach(el=>{ const h=el.innerHTML; const i=h.indexOf('<br>常勤換算：'); if(i>=0) el.innerHTML=h.slice(0,i); });
     if(k4){ [...k4.children].forEach(c=>{ if(!c.classList.contains('kpair')&&/定員充足度/.test(c.textContent)) c.remove(); });
-      const st=document.createElement('style'); st.textContent='.v3 .k4{grid-template-columns:repeat(3,minmax(0,1fr))!important}'; root.appendChild(st); }
+      const st=document.createElement('style'); st.textContent='.v3 .k4{grid-template-columns:repeat(3,minmax(0,1fr))!important}'
+        +'.v3 .kh .sm{font-size:26px!important}'
+        +'.v3 .k4 svg{max-height:165px;display:block;margin:0 auto}';   // グラフの高さを抑えて、3枚のカードの天地を詰める   // カードの見出し（人件費率・園の配置・国基準）を大きく（2026-11-29）
+      root.appendChild(st);
+      // 園の配置・国基準のグラフ：一番上のうすい線（目盛りの上限）を外し、適正の点線の上の空きを詰める（2026-11-29）
+      root.querySelectorAll('svg[aria-label="園の保育士と常勤換算"],svg[aria-label="国基準と適正上限"]').forEach(svg=>{
+        svg.querySelectorAll('line').forEach(l=>{ if(l.getAttribute('y1')==='15'&&l.getAttribute('y2')==='15') l.remove(); });
+        try{ const bb=svg.getBBox(), top=Math.max(0,Math.floor(bb.y)-3), vb=svg.viewBox.baseVal;
+          if(top>0) svg.setAttribute('viewBox',`0 ${top} ${vb.width} ${vb.y+vb.height-top}`); }catch(e){}
+      }); }
     KPI4_FR.remove(); KPI4_FR=null;
     fitKpi4();
   });
@@ -458,8 +467,8 @@
         <table><tr><th>施設種別</th><td>${esc(h.typ)}</td></tr>
           <tr><th>必要数</th><td><b>${h.need}人</b></td></tr>
           <tr><th id="now-fte-th">現状の常勤換算<br><small>（職員マスタ・今日時点）</small></th><td id="now-fte">確認中…</td></tr>
-          <tr><th>過不足</th><td id="now-diff">確認中…</td></tr>
           <tr id="fte-note-row" hidden><th>常勤換算の内訳<br><small>（月次収支レポート）</small></th><td id="fte-note"></td></tr>
+          <tr><th>過不足</th><td id="now-diff">確認中…</td></tr>
           ${(()=>{ try{ const c=r['計算データ']?JSON.parse(r['計算データ']):null; return c&&c.plusReason?`<tr><th>常勤換算がプラスでも<br>やむを得ない理由</th><td>${esc(c.plusReason)}</td></tr>`:''; }catch(e){ return ''; } })()}</table>
       </div>
       <div class="kpi4-cap">月次収支レポート「② 運営の指標」（今日時点。定員充足度は上の表のとおり）</div>
