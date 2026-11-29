@@ -3,211 +3,112 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
 <title>決裁承認｜本部ダッシュボード</title>
 <style>
-  :root {
-    --bg-a: #0c0f1c;
-    --panel: #2c3a4f;
-    --panel-2: #243245;
-    --panel-border: rgba(255, 255, 255, 0.08);
-    --panel-hover: #37485f;
-    --ink: #eef0f8;
-    --ink-soft: #b7bcd6;
-    --muted: #8a90ae;
-    --header-a: #0a0c17;
-    --header-b: #151a30;
-    --accent: #4d7cf0;
-    --accent-ink: #ffffff;
-    --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-    --warn-bg: rgba(240, 160, 40, 0.18);  --warn-fg: #f5b94a;
-    --ok-bg: rgba(52, 199, 130, 0.18);    --ok-fg: #4fd68f;
-    --info-bg: rgba(77, 124, 240, 0.2);   --info-fg: #8fb0ff;
-    --back-bg: rgba(186, 120, 255, 0.18); --back-fg: #c9a2ff;
-    --ng-bg: rgba(240, 90, 90, 0.18);     --ng-fg: #ff8f8f;
-    --input-bg: #1c2638;
-    --overlay: rgba(4, 6, 14, 0.72);
-    --font: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
-  }
-  :root[data-theme="light"] {
-    --bg-a: #eef1f7;
-    --panel: #ffffff;
-    --panel-2: #f6f8fc;
-    --panel-border: rgba(27, 35, 64, 0.1);
-    --panel-hover: #f1f4fb;
-    --ink: #1b2340;
-    --ink-soft: #3d4466;
-    --muted: #5f667f;
-    --header-a: #1b2340;
-    --header-b: #2c3760;
-    --accent: #3a63d8;
-    --shadow: 0 2px 8px rgba(27, 35, 64, 0.1);
-    --warn-bg: rgba(230, 160, 25, 0.16);  --warn-fg: #8a5d06;
-    --ok-bg: rgba(31, 157, 92, 0.14);     --ok-fg: #17784a;
-    --info-bg: rgba(58, 99, 216, 0.12);   --info-fg: #2c4fb4;
-    --back-bg: rgba(130, 70, 200, 0.12);  --back-fg: #6a35aa;
-    --ng-bg: rgba(200, 50, 50, 0.12);     --ng-fg: #b02a2a;
-    --input-bg: #ffffff;
-    --overlay: rgba(20, 26, 46, 0.55);
-  }
 
-  * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    font-family: var(--font);
-    background: var(--bg-a);
-    color: var(--ink);
-    font-size: 15px;
-    line-height: 1.6;
-    min-height: 100vh;
-  }
-  button, input, textarea { font-family: inherit; font-size: inherit; }
-  .hidden { display: none !important; }
-
-  /* ---- ヘッダー ---- */
-  header {
-    background: linear-gradient(120deg, var(--header-a), var(--header-b));
-    color: #f6f7fb;
-    padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 12px;
-    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  }
-  .home {
-    color: #f6f7fb; text-decoration: none; font-size: 14px; font-weight: 700;
-    border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 5px 14px;
-  }
-  .home:hover { background: rgba(255,255,255,.08); }
-  header h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: .04em; }
-  .role-badge {
-    font-size: 13px; font-weight: 700; padding: 3px 12px; border-radius: 999px;
-    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18);
-  }
-  .hd-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
-  .hd-btn {
-    background: rgba(255,255,255,.08); color: #f6f7fb; border: 1px solid rgba(255,255,255,.16);
-    border-radius: 999px; padding: 5px 14px; cursor: pointer; font-size: 14px;
-  }
-  .hd-btn:hover { background: rgba(255,255,255,.16); }
-
-  main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 60px; }
-
-  /* ---- 合言葉 ---- */
-  .login {
-    max-width: 420px; margin: 9vh auto 0; background: var(--panel); border: 1px solid var(--panel-border);
-    border-radius: 16px; padding: 28px 26px; box-shadow: var(--shadow);
-  }
-  .login h2 { margin: 0 0 6px; font-size: 20px; }
-  .login p { margin: 0 0 18px; color: var(--ink-soft); font-size: 14px; }
-  .login input { width: 100%; }
-  .login .row { display: flex; gap: 8px; margin-top: 10px; }
-  .login .msg { min-height: 1.4em; color: var(--ng-fg); font-size: 14px; margin-top: 8px; }
-
-  input[type=text], input[type=password], input[type=search], textarea {
-    background: var(--input-bg); color: var(--ink); border: 1px solid var(--panel-border);
-    border-radius: 10px; padding: 10px 12px; font-size: 16px; outline: none;
-  }
-  :root[data-theme="light"] input[type=text], :root[data-theme="light"] input[type=password],
-  :root[data-theme="light"] input[type=search], :root[data-theme="light"] textarea { border-color: #c9cfdf; }
-  input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(77,124,240,.25); }
-  .btn {
-    border: none; border-radius: 10px; padding: 10px 18px; font-weight: 800; cursor: pointer;
-    background: var(--accent); color: var(--accent-ink); font-size: 15px;
-  }
-  .btn:disabled { opacity: .5; cursor: default; }
-  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--panel-border); }
-  :root[data-theme="light"] .btn.ghost { border-color: #c9cfdf; }
-
-  /* ---- 一覧 ---- */
-  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
-  .sum {
-    background: var(--panel); border: 1px solid var(--panel-border); border-radius: 14px;
-    padding: 12px 16px; box-shadow: var(--shadow);
-  }
-  .sum .k { font-size: 13px; color: var(--ink-soft); font-weight: 700; }
-  .sum .v { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .sum .v small { font-size: 14px; font-weight: 700; margin-left: 2px; color: var(--ink-soft); }
-  .sum.mine { outline: 2px solid var(--warn-fg); outline-offset: -2px; }
-
-  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
-  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tab {
-    background: var(--panel); color: var(--ink-soft); border: 1px solid var(--panel-border);
-    border-radius: 999px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: 14px;
-  }
-  .tab.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .tab .n { margin-left: 4px; font-variant-numeric: tabular-nums; }
-  .toolbar input[type=search] { margin-left: auto; min-width: 220px; font-size: 15px; padding: 8px 12px; }
-
-  .list { display: flex; flex-direction: column; gap: 8px; }
-  .item {
-    display: grid; grid-template-columns: 128px 1fr auto; gap: 4px 16px; align-items: center;
-    background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px;
-    padding: 12px 16px; cursor: pointer; box-shadow: var(--shadow); text-align: left; color: inherit; width: 100%;
-  }
-  .item:hover { background: var(--panel-hover); }
-  .item .ttl { font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .item .meta { color: var(--ink-soft); font-size: 14px; grid-column: 2; }
-  .item .amt { font-weight: 800; font-size: 17px; text-align: right; font-variant-numeric: tabular-nums; grid-row: 1 / span 2; grid-column: 3; }
-  .item .st { grid-row: 1 / span 2; }
-  .item .no { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; display: block; margin-top: 4px; }
-  .badge {
-    display: inline-block; font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; white-space: nowrap;
-  }
-  .b-honbu { background: var(--warn-bg); color: var(--warn-fg); }
-  .b-rijicho { background: var(--info-bg); color: var(--info-fg); }
-  .b-done { background: var(--ok-bg); color: var(--ok-fg); }
-  .b-back { background: var(--back-bg); color: var(--back-fg); }
-  .b-reject { background: var(--ng-bg); color: var(--ng-fg); }
-  .empty-msg { text-align: center; color: var(--ink-soft); padding: 40px 0; font-size: 15px; }
-  .loading { text-align: center; color: var(--ink-soft); padding: 40px 0; }
-  .demo-note {
-    background: var(--warn-bg); color: var(--warn-fg); border-radius: 10px; padding: 8px 14px;
-    font-size: 14px; font-weight: 700; margin-bottom: 14px;
-  }
-  .toast {
-    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50;
-    background: #1b2340; color: #fff; padding: 12px 20px; border-radius: 12px; font-weight: 700;
-    box-shadow: 0 8px 24px rgba(0,0,0,.35); font-size: 15px;
-  }
-
-  /* ---- 詳細 ---- */
-  .overlay {
-    position: fixed; inset: 0; background: var(--overlay); z-index: 20;
-    display: flex; align-items: stretch; justify-content: center; padding: 16px;
-  }
-  .detail {
-    background: var(--panel-2); border-radius: 16px; width: 100%; max-width: 1240px;
-    display: grid; grid-template-columns: minmax(0, 1fr) 380px; overflow: hidden;
-    border: 1px solid var(--panel-border); box-shadow: 0 20px 60px rgba(0,0,0,.45);
-  }
-  .doc-area { overflow: auto; padding: 18px; display: flex; justify-content: center; align-items: flex-start; background: rgba(0,0,0,.18); }
-  :root[data-theme="light"] .doc-area { background: #e3e7f0; }
-  .side { overflow: auto; padding: 18px 18px 24px; display: flex; flex-direction: column; gap: 16px; border-left: 1px solid var(--panel-border); }
-  .side-top { display: flex; align-items: center; gap: 8px; }
-  .side-top { flex-wrap: wrap; }
-  .side-top .btn { white-space: nowrap; padding: 8px 14px; }
-  #dNo { white-space: nowrap; }
-  .side-top .close { margin-left: auto; }
-  .side h3 { margin: 0 0 8px; font-size: 15px; color: var(--ink-soft); }
-  .box { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 14px; }
-  .files a { display: block; color: var(--info-fg); font-weight: 700; padding: 6px 0; word-break: break-all; text-decoration: none; }
-  .files a:hover { text-decoration: underline; }
-  .files .none { color: var(--muted); }
-  .hist { list-style: none; margin: 0; padding: 0; }
-  .hist li { padding: 8px 0; border-bottom: 1px dashed var(--panel-border); font-size: 14px; }
-  .hist li:last-child { border-bottom: none; }
-  .hist .when { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-  .hist .cmt { margin-top: 4px; white-space: pre-wrap; background: var(--panel-2); border-radius: 8px; padding: 6px 10px; }
-  .act label { display: block; font-weight: 700; font-size: 14px; margin: 0 0 4px; }
-  .act input, .act textarea { width: 100%; margin-bottom: 10px; }
-  .act textarea { min-height: 90px; resize: vertical; }
-  .act .hint { font-size: 13px; color: var(--ink-soft); margin: -4px 0 10px; }
-  .act-btns { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; }
-  .b-approve { background: #d23b3b; }
-  .b-sendback { background: #7b4fc4; }
-  .b-rej { background: #5b6478; }
-  .act-note { font-size: 14px; color: var(--ink-soft); }
-
-  /* ---- A4書類（申請フォームの確認画面と同じ体裁。紙なので常に白） ---- */
+/* 罫線はスミ100%、文字は大きめ、記入例も濃いめ。紙の決裁書は常に白 */
+:root{--bg:#EEF2F3;--surface:#FFFFFF;--ink:#000;--ink-soft:#222;--primary:#4169E1;--primary-dark:#2F4FB8;--primary-tint:#EAEFFB;--line:#000;--hint:#555;--danger:#B4231B;--ok:#2E7D57;--demo:#1F2A44;
+--font:"Hiragino Kaku Gothic ProN","Yu Gothic Medium","Yu Gothic","Meiryo","Noto Sans JP",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:19px;line-height:1.6;padding-block:0 70px}
+.demobar{background:var(--demo);color:#fff;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));position:sticky;top:env(safe-area-inset-top,0px);z-index:15}
+.demobar .in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.demobar .lb{font-size:16px;font-weight:700}
+.role{font:inherit;font-size:17px;font-weight:800;padding:7px 14px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.role.on{background:#fff;color:var(--demo)}
+.reset{margin-left:auto;font:inherit;font-size:16px;background:none;border:none;color:#fff;text-decoration:underline;cursor:pointer}
+.band{background:linear-gradient(155deg,var(--primary),var(--primary-dark));color:#fff;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));margin-bottom:16px}
+.band .in{max-width:1040px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+h1{margin:0;font-size:27px;letter-spacing:.08em}
+.sub{font-size:17px;font-weight:700}
+.route{font-size:17px;font-weight:800;background:rgba(255,255,255,.18);border:1px solid #fff;border-radius:999px;padding:5px 16px}
+.page{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.page.solo{grid-template-columns:minmax(0,1fr)}
+@media(max-width:720px){.page{grid-template-columns:minmax(0,1fr)}}
+.menu{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+.menu .cap{font-size:15px;color:var(--ink-soft);padding:4px 8px;font-weight:700}
+.menu .mi{display:flex;align-items:center;gap:8px;padding:9px 8px;border-radius:8px;font-size:17px;color:var(--ink-soft)}
+.menu .mi.cur{background:var(--primary-tint);color:var(--primary-dark);font-weight:800}
+.nb{margin-left:auto;background:#e0322c;color:#fff;font-size:14px;font-weight:800;min-width:24px;height:24px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
+.nb:empty{display:none}
+.log{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;max-width:min(460px,calc(100% - 32px));background:#FFFBEA;border:1px solid #000;border-radius:10px;padding:10px 14px;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
+.log b{display:block;font-size:15px;color:#6A4A00}
+.btn{font-family:var(--font);font-size:18px;font-weight:800;border-radius:10px;padding:11px 18px;cursor:pointer;border:1px solid var(--primary-dark);background:#fff;color:var(--primary-dark)}
+.btn.main{background:var(--primary);color:#fff;font-size:20px;padding:13px 24px}
+.btn:focus-visible,.role:focus-visible,.item:focus-visible{outline:3px solid #F5B94A;outline-offset:2px}
+.sums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:600px){.sums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.sum .k{font-size:16px;font-weight:700;color:var(--ink-soft)}
+.sum .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}.sum .v small{font-size:16px;margin-left:2px}
+.sum.alert{border:3px solid #e0322c}
+.item{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:2px 14px;align-items:center;width:100%;text-align:left;font-family:var(--font);color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px;cursor:pointer}
+.item:hover{background:var(--primary-tint)}
+.item .st{grid-row:1/span 2}.item .no{display:block;font-size:15px;color:var(--ink-soft);margin-top:3px}
+.item .ttl{font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .meta{font-size:16px;color:var(--ink-soft);grid-column:2}
+.item .amt{grid-column:3;grid-row:1/span 2;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.item .amt small{display:block;font-size:14px;font-weight:700;color:var(--ink-soft)}
+.item .dot{position:absolute;top:-8px;right:-6px;background:#e0322c;color:#fff;font-size:14px;font-weight:800;border-radius:999px;padding:2px 10px}
+@media(max-width:620px){.item{grid-template-columns:minmax(0,1fr) auto}.item .st{grid-row:auto;grid-column:1/-1}.item .meta{grid-column:1}.item .amt{grid-column:2;grid-row:auto}}
+.badge{display:inline-block;font-size:16px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap;border:1px solid currentColor}
+.b-wait{background:#E3EAFB;color:#1E3C9A}.b-done{background:#DDF3E7;color:#0E5A36}.b-back{background:#FBE3E1;color:#8E1A13}.b-rej{background:#FFF1D6;color:#7A4A00}
+.empty{text-align:center;color:var(--ink-soft);padding:32px 0;background:#fff;border-radius:12px;border:1px solid var(--line)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.fields{display:flex;flex-direction:column;gap:16px}
+.lbl{display:block;font-size:19px;font-weight:800;margin-bottom:6px}
+.req{color:var(--danger);font-size:15px;margin-left:6px}.opt{color:var(--ink-soft);font-size:15px;margin-left:6px;font-weight:700}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.row2{grid-template-columns:minmax(0,1fr)}}
+input[type=text],select,textarea{font-family:var(--font);font-size:19px;color:var(--ink);width:100%;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;height:54px}
+textarea{height:96px;padding:10px 12px;resize:vertical;line-height:1.6}
+input::placeholder,textarea::placeholder{color:var(--hint);opacity:1}
+select:invalid{color:var(--hint)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(65,105,225,.25)}
+.yen{position:relative}.yen span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:800}
+.yen input{padding-left:32px;text-align:right;font-weight:800;font-size:21px}
+.amountbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:end}
+@media(max-width:560px){.amountbox{grid-template-columns:minmax(0,1fr)}}
+.kind{border:2px solid var(--line);border-radius:10px;padding:10px 14px;font-size:17px;font-weight:700;background:#F6F8FA;min-height:54px;display:flex;align-items:center}
+.kind.s{background:#EAF7EF;border-color:#0E5A36;color:#0E5A36}
+.kind.b{background:#EAEFFB;border-color:#1E3C9A;color:#1E3C9A}
+.kind.n{background:#FFF7E8;border-color:#7A4A00;color:#7A4A00}
+.radios{display:flex;gap:10px;flex-wrap:wrap}
+.radios label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 18px;height:54px;font-size:19px;font-weight:700;cursor:pointer;background:#fff}
+.radios input{width:22px;height:22px}
+.radios label:has(input:checked){background:var(--primary-tint);border:2px solid var(--primary-dark)}
+.aimitsu{background:#FFF7E8;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.aimitsu p{margin:0;font-size:17px;font-weight:700}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;cursor:pointer}.chk input{width:22px;height:22px}
+.attach{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px;font-weight:700}
+.flist{list-style:none;margin:6px 0 0;padding:0;font-size:17px}.flist li{background:var(--primary-tint);border:1px solid var(--line);border-radius:8px;padding:5px 10px;margin-bottom:4px;word-break:break-all}
+.err{background:#FBEDEC;border:1px solid var(--danger);color:var(--danger);border-radius:10px;padding:12px 14px;font-weight:700;font-size:17px;margin-bottom:12px}
+.backnote{background:#F3EDFB;border:1px solid var(--line);color:#2A1450;border-radius:10px;padding:12px 14px;font-size:17px;margin-bottom:12px}
+.backnote .c{white-space:pre-wrap;background:#fff;border-radius:8px;padding:8px 10px;margin-top:6px;color:var(--ink)}
+.submit{width:100%;margin-top:14px;height:62px;font-family:var(--font);font-size:22px;font-weight:800;color:#fff;background:var(--primary);border:none;border-radius:12px;cursor:pointer}
+.submit:disabled{background:#8A94A6;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(18,26,34,.62);z-index:20;display:flex;justify-content:center;padding:16px}
+.detail{background:#EEF1F3;border-radius:16px;width:100%;max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) 380px;overflow:hidden}
+.doc-area{overflow:auto;padding:16px;display:flex;justify-content:center;align-items:flex-start;background:#DDE2E8;min-width:0}
+.side{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:#fff}
+.side-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.side-top .btn{margin-left:auto;padding:7px 14px;font-size:17px}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px}.box h3{margin:0 0 8px;font-size:17px;color:var(--ink-soft)}
+.next{border-width:2px}.next.done{border-color:#0E5A36;background:#F0FAF4}.next.back{border-color:#8E1A13;background:#FFF3F2}.next.rej{border-color:#7A4A00;background:#FFF8EA}.next.wait{border-color:#1E3C9A;background:#F4F7FE}
+.next b{display:block;font-size:20px;margin-bottom:4px}.next p{margin:0 0 8px;font-size:18px}
+.next .c{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:18px}
+.approve{width:100%;padding:16px;font-size:22px;background:#d23b3b;border-color:#000;color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.steps{list-style:none;margin:0;padding:0}.steps li{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:18px;font-weight:700}
+.steps .m{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:2px solid #000;color:#000;flex:0 0 auto}
+.steps li.on .m{background:#2E7D57;border-color:#2E7D57;color:#fff}.steps li.ng .m{background:#B4231B;border-color:#B4231B;color:#fff}
+.steps .d{margin-left:auto;font-size:16px;font-weight:500;color:var(--ink-soft);white-space:nowrap}
+.hist{list-style:none;margin:0;padding:0;font-size:17px}.hist li{padding:6px 0;border-bottom:1px dashed var(--line)}.hist li:last-child{border:none}
+.hist .w{font-size:15px;color:var(--ink-soft)}.hist .c{white-space:pre-wrap;background:#F4F5F7;border-radius:6px;padding:4px 8px;margin-top:3px}
+@media(max-width:900px){.detail{grid-template-columns:minmax(0,1fr);overflow:auto}.doc-area,.side{overflow:visible}.overlay{padding:0}.detail{border-radius:0}.side{order:-1}}
+/* ---- A4書類（申請フォームの確認画面と同じ体裁。紙なので常に白） ---- */
   .doc-scaler { flex: 0 0 auto; }
   .doc-page {
     --d-ink: #26303A; --d-soft: #5A6773; --d-line: #D7E0E2; --d-hint: #9AA6AD;
@@ -269,507 +170,187 @@
   .seal-empty { width: 60px; height: 60px; border-radius: 50%; border: 1.5px dashed #B7C4C6; color: var(--d-hint); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
   .doc-footer { font-size: 10px; color: var(--d-hint); text-align: right; margin-top: 6px; }
 
-  @media (max-width: 900px) {
-    .detail { grid-template-columns: 1fr; overflow: auto; }
-    .doc-area, .side { overflow: visible; }
-    .side { border-left: none; border-top: 1px solid var(--panel-border); }
-    .summary { grid-template-columns: repeat(2, 1fr); }
-    .overlay { padding: 0; }
-    .detail { border-radius: 0; }
-  }
-  @media (max-width: 600px) {
-    .item { grid-template-columns: 1fr auto; }
-    .item .st { grid-row: auto; grid-column: 1 / -1; }
-    .item .meta { grid-column: 1; }
-    .item .amt { grid-row: auto; grid-column: 2; }
-    .toolbar input[type=search] { margin-left: 0; width: 100%; }
-  }
 
-  /* 印刷：A4の書類だけを等倍で出す */
-  @media print {
-    @page { size: A4; margin: 0; }
-    body { background: #fff; }
-    header, main, .side { display: none !important; }
-    .overlay { position: static; padding: 0; background: none; display: block; }
-    .detail { display: block; box-shadow: none; border: none; background: none; }
-    .doc-area { padding: 0; background: none; display: block; overflow: visible; }
-    .doc-scaler { width: auto !important; height: auto !important; }
-    .doc-page { transform: none !important; box-shadow: none; }
-  }
+.doc-page{flex-shrink:0;--d-ink:#000;--d-soft:#000;--d-line:#000;--d-hint:#444;color:#000;font-size:14.5px}
+.doc-scaler{overflow:hidden}
+.doc-meta>div{border-color:#000}
+.doc-block .bb{font-size:14.5px}
+.doc-block .bh{font-size:14px}
+.doc-vendors td{font-size:14px}.doc-vendors th{font-size:13px;color:#000}
+.stamp-box .sb-date{border-top:1px solid #000;font-size:13px}
+.stamp-box .sb-label{font-size:14px;color:#000}
+.seal-empty{border-color:#000;color:#444}
+.doc-stamps.c2{grid-template-columns:repeat(2,1fr);max-width:66%;margin-left:auto}
+.doc-budget{font-size:13px;font-weight:800;padding:3px 10px;border:1px solid #000;border-radius:999px}
+@media(prefers-reduced-motion:reduce){.seal.pon{animation:none}}
+
+.doc-vendors th:last-child,.doc-vendors td.adopt{width:56px;white-space:nowrap}
+html.law-y{--primary:#43a047;--primary-dark:#2e7d32;--primary-tint:#e8f5e9}
+.block{background:#fff;border:1px solid #000;border-radius:12px;padding:30px;text-align:center;font-size:19px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111;color:#fff;font-weight:700;font-size:17px;padding:10px 18px;border-radius:10px;z-index:40}
+.saving{font-size:17px;font-weight:700;margin-top:8px}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff;padding:0}
+  .band,.page,.side,.demobar,.toast{display:none!important}
+  .overlay{position:static;padding:0;background:none;display:block}
+  .detail{display:block;background:none}
+  .doc-area{padding:0;background:none;display:block;overflow:visible}
+  .doc-scaler{width:auto!important;height:auto!important}
+  .doc-page{transform:none!important;box-shadow:none}
+}
+
+.gate{max-width:460px;margin:40px auto;background:#fff;border:1px solid #000;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.gate h2{margin:0;font-size:22px}.gate p{margin:0;font-size:17px}
 </style>
 </head>
 <body>
-
-<header>
-  <a class="home" href="./">← 本部ダッシュボード</a>
-  <h1>決裁承認</h1>
-  <span class="role-badge hidden" id="roleBadge"></span>
-  <div class="hd-right">
-    <button class="hd-btn" id="themeBtn" type="button">表示切替</button>
-    <button class="hd-btn hidden" id="logoutBtn" type="button">ログアウト</button>
-  </div>
-</header>
-
-<main>
-  <!-- 合言葉 -->
-  <section class="login hidden" id="loginView">
-    <h2>決裁承認</h2>
-    <p>どちらの立場で開くかを選んでください。選んだ立場の承認欄だけ押せます。<br>（次回からは自動で同じ立場で開きます）</p>
-    <div class="row"><button class="btn" id="loginHonbu" type="button" style="flex:1">法人本部として開く</button></div>
-    <div class="row"><button class="btn" id="loginRijicho" type="button" style="flex:1">理事長として開く</button></div>
-    <div class="msg" id="loginMsg"></div>
-  </section>
-
-  <!-- 一覧 -->
-  <section class="hidden" id="listView">
-    <div class="demo-note hidden" id="demoNote">デモ表示中です（GASのURLが未設定のため、見本データを表示しています。操作しても保存されません）</div>
-    <div class="summary" id="summary"></div>
-    <div class="toolbar">
-      <div class="tabs" id="tabs"></div>
-      <input type="search" id="search" placeholder="件名・園名・申請Noで検索">
-    </div>
-    <div class="list" id="list"><div class="loading">読み込み中…</div></div>
-  </section>
-</main>
-
-<!-- 詳細 -->
-<div class="overlay hidden" id="overlay">
-  <div class="detail">
-    <div class="doc-area" id="docArea">
-      <div class="doc-scaler" id="docScaler"><div class="doc-page" id="docPage"></div></div>
-    </div>
-    <div class="side">
-      <div class="side-top">
-        <span class="badge" id="dStatus"></span>
-        <span id="dNo" style="color:var(--muted);font-size:14px"></span>
-        <button class="btn ghost close" id="printBtn" type="button">印刷</button>
-        <button class="btn ghost" id="closeBtn" type="button">閉じる</button>
-      </div>
-      <div class="box act" id="actBox"></div>
-      <div class="box">
-        <h3>見積書などの添付</h3>
-        <div class="files" id="dFiles"></div>
-      </div>
-      <div class="box">
-        <h3>経過</h3>
-        <ul class="hist" id="dHist"></ul>
-      </div>
-    </div>
-  </div>
+<!--
+  決裁承認（理事長補佐・理事長用）2026-11-29 再改訂
+  ・100万円未満：理事長補佐の承認で決裁済（理事長は閲覧のみ）
+  ・100万円以上：理事長補佐の承認 → 理事長の承認で決裁済
+  ・「却下」は画面では「要相談」と表示（保存値は却下のまま）
+-->
+<div class="band"><div class="in"><div><h1>決裁承認</h1><div class="sub" id="who"></div></div><button type="button" class="route" id="switchBtn" style="cursor:pointer;font-family:inherit;color:#fff" hidden>立場を切り替え</button></div></div>
+<div class="page solo">
+  <main style="min-width:0">
+    <div class="err" id="err" hidden></div>
+    <section class="gate" id="gate" hidden>
+      <h2>どちらで開きますか</h2>
+      <p>次回からは同じ立場で自動で開きます。</p>
+      <button type="button" class="btn main" data-role="honbu">理事長補佐として開く</button>
+      <button type="button" class="btn main" data-role="rijicho">理事長として開く</button>
+    </section>
+    <section id="listV" hidden>
+      <div class="sums" id="sums"></div>
+      <div id="list"><div class="empty">読み込み中…</div></div>
+    </section>
+  </main>
 </div>
-
-<div class="toast hidden" id="toast"></div>
-
+<div class="overlay" id="ov" hidden><div class="detail">
+  <div class="doc-area" id="docArea"><div class="doc-scaler" id="sc"><div class="doc-page" id="doc"></div></div></div>
+  <div class="side">
+    <div class="side-top"><span class="badge" id="dSt"></span><span id="dNo" style="font-size:16px;color:var(--ink-soft)"></span><button type="button" class="btn" id="printBtn">印刷</button><button type="button" class="btn" id="close" style="margin-left:0">閉じる</button></div>
+    <div class="box next" id="next"></div>
+    <div class="box"><h3>承認の状況</h3><ul class="steps" id="steps"></ul></div>
+    <div class="box"><h3>添付</h3><div id="dFiles"></div></div>
+    <div class="box"><h3>経過</h3><ul class="hist" id="hist"></ul></div>
+  </div>
+</div></div>
 <script>
 /* ======== 設定 ======== */
-// 決裁承認GAS（cryk0289「決裁申請 管理」）のウェブアプリURL。空のときは見本データで動くデモ表示
-var GAS_URL = "https://script.google.com/macros/s/AKfycbzMv_JWR14C--u-RAGDeNaz-Kfj321QJBwdj7bDzSKDCz7Sa06w0jyXzKkS3gQEZG6I/exec";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbzMv_JWR14C--u-RAGDeNaz-Kfj321QJBwdj7bDzSKDCz7Sa06w0jyXzKkS3gQEZG6I/exec";
+// 立場ボタンが自動で送る値（GASの HONBU_KEY・RIJICHO_KEY と同じ）。honbu＝理事長補佐
+const AUTO_KEYS = { honbu: 'honbu_kessai_2026', rijicho: 'rijicho_kessai_2026' };
+const LABEL = { honbu: '理事長補佐', rijicho: '理事長' };
+const NAMES = { honbu: '柴 理沙子', rijicho: '柴 明彦' };
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const z2h=v=>String(v==null?'':v).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+const num=v=>Number(z2h(v).replace(/[^\d]/g,''))||0, yen=v=>{const d=z2h(v).replace(/[^\d]/g,'');return d?Number(d).toLocaleString('ja-JP'):''};
+const post=b=>fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json());
+/* 金額の区切り（税込）。GASの MIN_AMOUNT・BIG_AMOUNT と同じにする */
+const MIN=100000, AIMITSU=500000, BIG=1000000;
+const WH='理事長補佐確認待ち',WH_OLD='本部確認待ち',WR='理事長確認待ち',D='決裁済',B='差戻し',X='却下';
+const stLabel=s=>s===X?'要相談':s===WH_OLD?WH:(s||'');
+const actLabel=a=>a===X?'要相談':a;
+const isWaitH=s=>s===WH||s===WH_OLD;
+const isBig=i=>num(i.kingaku)>=BIG;
+const cls=s=>isWaitH(s)||s===WR?'b-wait':s===D?'b-done':s===B?'b-back':'b-rej';
+function parseD(s){if(!s)return null;const d=new Date(String(s).length<=10?s+'T00:00:00':s);return isNaN(d)?null:d}
+function fmtDate(s){const d=parseD(s);return d?d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate():''}
+function fmtDT(s){const d=parseD(s);return d?fmtDate(s)+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2):''}
+function surname(n){n=String(n||'').trim();return n.split(/[\s　]+/)[0].slice(0,4)}
+function vendorRows(i){const vs=(i.vendors||[]).map((v,k)=>({name:v.name,amt:v.amt,ad:String(i.adopt)===String(k+1)})).filter(v=>v.name||v.amt);vs.sort((a,b)=>b.ad-a.ad);return vs}
+function stamp(l,s,cl){s=s||{};let seal,d='';
+ if(s.decision==='承認'||s.decision==='申請'){seal='<div class="seal'+(cl?' pon':'')+'"><span class="s1">'+s.decision+'</span><span class="s2">'+esc(surname(s.name))+'</span></div>';d=fmtDate(s.at)}
+ else if(s.decision){seal='<div class="seal gray'+(cl?' pon':'')+'"><span class="s1">'+esc(actLabel(s.decision))+'</span><span class="s2">'+esc(surname(s.name))+'</span></div>';d=fmtDate(s.at)}
+ else seal='<div class="seal-empty">未承認</div>';
+ return '<div class="stamp-box"><div class="sb-label">'+l+'</div><div class="sb-seal">'+seal+'</div><div class="sb-date">'+esc(d)+'</div></div>'}
+function docHtml(i,pon){const big=isBig(i),bl=(t,x,g)=>'<div class="doc-block'+(g?' grow':'')+'"><div class="bh">'+t+'</div><div class="bb">'+esc(x)+'</div></div>';
+ const files=i.files||[];
+ const reason=i.riyu_kbn?bl('理由',[i.riyu_kbn,i.hosoku].filter(Boolean).join('\n'),1):bl('詳細理由',i.riyu||'',1);
+ return '<div class="doc-gen"><span>申請承認｜しおどめグループ</span><span>申請No. '+esc(i.appNo)+'</span></div><div class="doc-title">決裁申請書</div>'
+ +'<div class="doc-meta"><div class="mk">起案日</div><div class="mv">'+esc(fmtDate(i.kian_date||i.receivedAt))+'</div><div class="mk">起案所属名</div><div class="mv">'+esc(i.shozoku)+'</div><div class="mk">起案者名</div><div class="mv">'+esc(i.kianja)+'</div><div class="mk">様式</div><div class="mv">'+(big?'100万円以上（通常）':'100万円未満（簡易）')+'</div></div>'
+ +bl('件名',(i.kubun?'【'+i.kubun+'】':'')+i.kenmei)+reason
+ +(i.riyu_kbn?'':(String(i.kouka||'').trim()?bl('想定される効果',i.kouka):'')+(i.hosoku?bl('補足',i.hosoku):''))
+ +bl('いつまでに',i.jiki||'（記入なし）')
+ +'<div class="doc-block"><div class="bh">業者<span class="bsub">採用業者に「採」の印</span></div><table class="doc-vendors"><thead><tr><th>業者名</th><th style="text-align:right">見積金額（税込）</th><th style="text-align:center">採用</th></tr></thead><tbody>'
+ +vendorRows(i).map(v=>'<tr class="'+(v.ad?'adopted':'')+'"><td>'+esc(v.name||'（未入力）')+'</td><td class="amt">'+(v.amt?'¥ '+yen(v.amt):'—')+'</td><td class="adopt">'+(v.ad?'<span class="adopt-mark">採</span>':'')+'</td></tr>').join('')+'</tbody></table></div>'
+ +'<div class="doc-row2"><div class="doc-block" style="margin-bottom:0"><div class="bh">金額・予算計上</div><div class="doc-amount"><span class="yen-total">¥ '+yen(i.kingaku)+'</span>'+(i.budget?'<span class="doc-budget">予算計上　'+esc(i.budget)+'</span>':'')+'</div></div>'
+ +'<div class="doc-block" style="margin-bottom:0"><div class="bh">添付</div><div class="doc-files-line">'+esc(files.length?'📎 '+files.map(f=>f.name).join('　/　'):'添付ファイルなし')+'</div></div></div>'
+ +'<div class="doc-stamps-wrap"><div class="doc-stamps-title">決裁欄</div><div class="doc-stamps'+(big?'':' c2')+'">'
+ +stamp('園長（申請）',{decision:'申請',name:i.kianja,at:i.receivedAt})+stamp('理事長補佐',i.honbu,pon==='honbu')+(big?stamp('理事長',i.rijicho,pon==='rijicho'):'')
+ +'</div><div class="doc-footer">決裁承認システムにより電子的に承認されたものです。</div></div>'}
+function lastH(i,a){return (i.history||[]).filter(x=>x.action===a).pop()}
+function cm(h){return h&&h.comment?'<div class="c">'+esc(h.role)+'より：'+esc(h.comment)+'</div>':''}
+function stepsHtml(i){
+ const st=(l,s)=>{s=s||{};const on=s.decision==='承認',ng=s.decision&&!on;return '<li class="'+(on?'on':ng?'ng':'')+'"><span class="m">'+(on?'✓':ng?'!':'')+'</span>'+l+(ng?'（'+esc(actLabel(s.decision))+'）':'')+'<span class="d">'+esc(s.at?fmtDate(s.at):'未')+'</span></li>'};
+ return st('園長の申請',{decision:'承認',at:i.receivedAt})+st('理事長補佐の承認',i.honbu)+(isBig(i)?st('理事長の承認',i.rijicho):'<li><span class="m">－</span>理事長（閲覧のみ）</li>')}
+function histHtml(i){return (i.history||[]).slice().reverse().map(h=>'<li><b>'+esc(h.role)+'</b>　'+esc(h.name||'')+'　<b>'+esc(actLabel(h.action))+'</b><div class="w">'+esc(fmtDT(h.at))+'</div>'+(h.comment?'<div class="c">'+esc(h.comment)+'</div>':'')+'</li>').join('')}
+function filesHtml(i){return (i.files&&i.files.length)?i.files.map(f=>'<a href="'+esc(f.url)+'" target="_blank" rel="noopener" style="display:block;font-weight:700;word-break:break-all;color:var(--primary-dark);padding:3px 0">📎 '+esc(f.name)+'</a>').join(''):'<span style="color:var(--ink-soft)">添付はありません</span>'}
+function fit(){const a=$('docArea'),wide=innerWidth>900,s=Math.min((a.clientWidth-32)/794,wide?(a.clientHeight-32)/1123:Infinity,1);$('doc').style.transform='scale('+s+')';$('sc').style.width=794*s+'px';$('sc').style.height=1123*s+'px'}
+function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)}
+function itemHtml(i,dot,meta){return '<button type="button" class="item" data-no="'+esc(i.appNo)+'">'+(dot?'<span class="dot">'+dot+'</span>':'')+'<div class="st"><span class="badge '+cls(i.status)+'">'+esc(stLabel(i.status))+'</span><span class="no">'+esc(i.appNo)+'</span></div><div class="ttl">'+(i.kubun?'【'+esc(i.kubun)+'】':'')+esc(i.kenmei)+'</div><div class="amt">¥'+yen(i.kingaku)+'<small>'+(isBig(i)?'理事長まで':'補佐まで')+'</small></div><div class="meta">'+esc(fmtDate(i.receivedAt))+' 申請　'+esc(meta)+'</div></button>'}
 
-var ST = { HONBU: '本部確認待ち', RIJICHO: '理事長確認待ち', DONE: '決裁済', BACK: '差戻し', REJECT: '却下' };
-// 表示上の呼び方（2026-11-11）：「却下」は画面では「要相談」と表示する。
-// データ（スプレッドシート・GAS）に保存する値は従来どおり「却下」のまま。
-function stLabel(s) { return s === '却下' ? '要相談' : (s == null ? '' : String(s)); }
-var ROLE_LABEL = { honbu: '法人本部', rijicho: '理事長' };
-var state = { key: '', role: '', items: [], tab: 'mine', q: '', current: null };
-
-// 2026-10-16：合言葉の入力を廃止。ボタンで立場を選ぶと、下の合言葉を自動で送る
-//   （GAS「決裁申請 管理」の CONFIG.HONBU_KEY / RIJICHO_KEY と同じ値にしておくこと）
-var AUTO_KEYS = { honbu: 'honbu_kessai_2026', rijicho: 'rijicho_kessai_2026' };
-
-/* ======== テーマ（本部ダッシュボードと共通の設定を使う） ======== */
-(function () {
-  var root = document.documentElement;
-  function apply(t) { root.setAttribute('data-theme', t === 'light' ? 'light' : 'dark'); }
-  var saved = null; try { saved = localStorage.getItem('honbu_theme'); } catch (e) {}
-  apply(saved || 'dark');
-  document.getElementById('themeBtn').addEventListener('click', function () {
-    var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    apply(next); try { localStorage.setItem('honbu_theme', next); } catch (e) {}
-  });
-})();
-
-/* ======== 通信 ======== */
-function api(body) {
-  if (!GAS_URL) return Promise.resolve(demoApi(body));
-  return fetch(GAS_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // GASのCORS回避
-    body: JSON.stringify(body)
-  }).then(function (r) { return r.json(); });
+let role='',items=[],cur=null,busy=false;
+const mine=i=>role==='honbu'?isWaitH(i.status):i.status===WR;
+function render(){
+ const c=f=>items.filter(f).length,mn=c(mine);
+ const s=role==='honbu'?[['あなたの確認待ち',mn,mn>0],['理事長確認待ち',c(i=>i.status===WR),0],[B,c(i=>i.status===B),0],[D,c(i=>i.status===D),0]]
+  :[['あなたの確認待ち',mn,mn>0],['補佐確認待ち',c(i=>isWaitH(i.status)),0],[B,c(i=>i.status===B),0],[D,c(i=>i.status===D),0]];
+ $('sums').innerHTML=s.map(x=>'<div class="sum'+(x[2]?' alert':'')+'"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'<small>件</small></div></div>').join('');
+ const list=items.slice().sort((a,b)=>mine(b)-mine(a));
+ $('list').innerHTML=list.length?list.map(i=>itemHtml(i,mine(i)?'確認待ち':'',i.shozoku+'　'+(i.kianja||''))).join(''):'<div class="empty">申請はありません</div>';
+ $('list').querySelectorAll('.item').forEach(b=>b.onclick=()=>openD(items.find(i=>String(i.appNo)===b.dataset.no)));
 }
-
-/* ======== ログイン ======== */
-function showLogin(msg) {
-  el('loginView').classList.remove('hidden');
-  el('listView').classList.add('hidden');
-  el('roleBadge').classList.add('hidden');
-  el('logoutBtn').classList.add('hidden');
-  el('loginMsg').textContent = msg || '';
+function nextHtml(i){
+ if(role==='rijicho'&&!isBig(i)&&i.status!==WR)return['wait','<b>閲覧のみ</b><p>100万円未満のため、理事長補佐の決裁です。理事長は内容を見ることだけできます。</p>'];
+ if(!mine(i)){const m=isWaitH(i.status)?'理事長補佐の確認待ちです。'+(isBig(i)?'補佐が承認すると、理事長の確認待ちになります。':''):i.status===WR?'理事長の確認待ちです。':i.status===B?'園長へ差し戻し中です。再申請されると、もう一度確認待ちになります。':i.status===D?'決裁済みです。':'要相談になっています。';return['wait','<b>'+esc(stLabel(i.status))+'</b><p>'+m+'</p>']}
+ const after=role==='honbu'&&isBig(i)?'承認すると、理事長の確認待ちになり、理事長にメールが届きます。':'承認すると、決裁済みになります。';
+ return['wait','<b>'+LABEL[role]+'（'+NAMES[role]+'）</b><p>'+after+'</p><button type="button" class="btn approve" data-d="承認">承認する</button><div class="two"><button type="button" class="btn" data-d="差戻し">差戻し</button><button type="button" class="btn" data-d="却下">要相談</button></div><button type="button" class="btn" id="cmtT" style="width:100%;margin-top:8px">💬 コメントを書く</button><div id="cmtW" hidden style="margin-top:8px"><label class="lbl" for="cmt" style="font-size:17px">園長へのコメント（任意）</label><textarea id="cmt" placeholder="入力してから、承認・差戻し・要相談を押してください"></textarea></div><div id="ask" hidden></div>'];
 }
-function doLogin(role) {
-  var key = AUTO_KEYS[role];
-  el('loginHonbu').disabled = el('loginRijicho').disabled = true;
-  el('loginMsg').textContent = '開いています…';
-  api({ action: 'login', key: key }).then(function (res) {
-    el('loginHonbu').disabled = el('loginRijicho').disabled = false;
-    if (!res.ok) { el('loginMsg').textContent = '開けませんでした（GASの合言葉が変更されている可能性があります）'; return; }
-    state.key = key; state.role = res.role;
-    try { localStorage.setItem('kessai_role', res.role); } catch (e) {}
-    el('loginMsg').textContent = '';
-    afterLogin();
-  }).catch(function () {
-    el('loginHonbu').disabled = el('loginRijicho').disabled = false;
-    el('loginMsg').textContent = '通信できませんでした。時間をおいて再度お試しください。';
-  });
+function openD(i,pon){if(!i)return;cur=i;
+ $('dSt').className='badge '+cls(i.status);$('dSt').textContent=stLabel(i.status);$('dNo').textContent=i.appNo;$('doc').innerHTML=docHtml(i,pon);
+ const n=nextHtml(i);$('next').className='box next '+n[0];$('next').innerHTML=n[1];
+ $('steps').innerHTML=stepsHtml(i);$('dFiles').innerHTML=filesHtml(i);$('hist').innerHTML=histHtml(i);
+ $('ov').hidden=false;document.body.style.overflow='hidden';fit();
+ const ct=$('cmtT');if(ct)ct.onclick=()=>{$('cmtW').hidden=false;ct.hidden=true;$('cmt').focus()};
+ $('next').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>confirmD(b.dataset.d));
 }
-function afterLogin() {
-  el('loginView').classList.add('hidden');
-  el('listView').classList.remove('hidden');
-  el('roleBadge').textContent = ROLE_LABEL[state.role] + 'としてログイン中';
-  el('roleBadge').classList.remove('hidden');
-  el('logoutBtn').classList.remove('hidden');
-  el('demoNote').classList.toggle('hidden', !!GAS_URL);
-  load(true);
+function closeD(){$('ov').hidden=true;document.body.style.overflow='';cur=null}
+addEventListener('resize',()=>{if(cur)fit()});
+$('close').onclick=closeD;$('printBtn').onclick=()=>print();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur&&!busy)closeD()});
+// 差戻し・要相談は、ボタンの下で「本当に〜しますか」を確認してから実行する
+function confirmD(d){
+ if(d==='承認')return decide(d);
+ const a=$('ask');a.hidden=false;
+ a.innerHTML='<div class="backnote" style="margin:10px 0 0"><b>「'+esc(cur.kenmei)+'」を【'+actLabel(d)+'】にします</b><p style="margin:4px 0 8px">'+(d===B?'園長が修正して再申請できます。':'この申請は止まり、園長に相談を促します。')+'</p><div class="two"><button type="button" class="btn main" id="askOk">'+actLabel(d)+'にする</button><button type="button" class="btn" id="askNo">やめる</button></div></div>';
+ $('askOk').onclick=()=>decide(d);$('askNo').onclick=()=>{a.hidden=true};
 }
-el('loginHonbu').addEventListener('click', function () { doLogin('honbu'); });
-el('loginRijicho').addEventListener('click', function () { doLogin('rijicho'); });
-// ヘッダーのボタンは「立場を切り替え」として使う
-el('logoutBtn').textContent = '立場を切り替え';
-el('logoutBtn').addEventListener('click', function () {
-  try { localStorage.removeItem('kessai_role'); } catch (e) {}
-  state.key = ''; state.role = '';
-  showLogin();
-});
-
-/* ======== 一覧 ======== */
-function load(openFromUrl) {
-  return api({ action: 'list', key: state.key }).then(function (res) {
-    if (!res.ok) { showLogin(res.error); return; }
-    state.role = res.role;
-    state.items = res.items || [];
-    renderList();
-    if (openFromUrl) {
-      var no = new URLSearchParams(location.search).get('no');
-      if (no) { var it = find(no); if (it) openDetail(it); }
-    }
-  }).catch(function () {
-    el('list').innerHTML = '<div class="empty-msg">読み込めませんでした。画面を更新してください。</div>';
-  });
+function decide(d){
+ const i=cur,ce=$('cmt'),c=ce?ce.value.trim():'';busy=true;
+ $('next').querySelectorAll('button').forEach(b=>b.disabled=true);
+ const sv=document.createElement('div');sv.className='saving';sv.textContent='保存中…';$('next').appendChild(sv);
+ post({action:'decide',key:AUTO_KEYS[role],appNo:i.appNo,decision:d,name:NAMES[role],comment:c}).then(res=>{
+  if(!res.ok)throw new Error(res.error||'保存できませんでした');
+  items[items.indexOf(i)]=res.item;render();openD(res.item,role);
+  toast(res.item.status===WR?'承認しました。理事長に通知しました':actLabel(d)+'しました');
+ }).catch(ex=>{busy=false;sv.textContent='保存できませんでした：'+ex.message;load().then(()=>{const f=items.find(x=>x.appNo===i.appNo);if(f)openD(f)})})
+ .finally(()=>{busy=false});
 }
-
-function mineStatus() { return state.role === 'rijicho' ? ST.RIJICHO : ST.HONBU; }
-var TABS = [
-  { id: 'mine',  label: function () { return 'あなたの確認待ち'; }, test: function (s) { return s === mineStatus(); } },
-  { id: 'open',  label: function () { return '未処理すべて'; },     test: function (s) { return s === ST.HONBU || s === ST.RIJICHO; } },
-  { id: 'back',  label: function () { return '差戻し中'; },         test: function (s) { return s === ST.BACK; } },
-  { id: 'closed',label: function () { return '完了（決裁済・要相談）'; }, test: function (s) { return s === ST.DONE || s === ST.REJECT; } },
-  { id: 'all',   label: function () { return 'すべて'; },           test: function () { return true; } }
-];
-
-function renderList() {
-  var items = state.items;
-  var c = function (s) { return items.filter(function (i) { return i.status === s; }).length; };
-  var mine = mineStatus();
-  el('summary').innerHTML = [
-    [ST.HONBU, c(ST.HONBU)], [ST.RIJICHO, c(ST.RIJICHO)], [ST.BACK, c(ST.BACK)], [ST.DONE, c(ST.DONE)]
-  ].map(function (x) {
-    return '<div class="sum' + (x[0] === mine ? ' mine' : '') + '"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '<small>件</small></div></div>';
-  }).join('');
-
-  el('tabs').innerHTML = TABS.map(function (t) {
-    var n = items.filter(function (i) { return t.test(i.status); }).length;
-    return '<button type="button" class="tab' + (state.tab === t.id ? ' on' : '') + '" data-tab="' + t.id + '">' + t.label() + '<span class="n">' + n + '</span></button>';
-  }).join('');
-  Array.prototype.forEach.call(el('tabs').querySelectorAll('.tab'), function (b) {
-    b.addEventListener('click', function () { state.tab = b.getAttribute('data-tab'); renderList(); });
-  });
-
-  var tab = TABS.filter(function (t) { return t.id === state.tab; })[0];
-  var q = state.q.toLowerCase();
-  var rows = items.filter(function (i) {
-    if (!tab.test(i.status)) return false;
-    if (!q) return true;
-    return [i.kenmei, i.shozoku, i.kianja, i.appNo].join(' ').toLowerCase().indexOf(q) >= 0;
-  });
-  if (!rows.length) {
-    el('list').innerHTML = '<div class="empty-msg">' + (state.tab === 'mine' ? 'あなたの確認待ちの申請はありません。' : '該当する申請はありません。') + '</div>';
-    return;
-  }
-  el('list').innerHTML = rows.map(function (i) {
-    return '<button type="button" class="item" data-no="' + esc(i.appNo) + '">'
-      + '<div class="st">' + badge(i.status) + '<span class="no">' + esc(i.appNo) + '</span></div>'
-      + '<div class="ttl">' + esc(i.kenmei) + (i.resubmitCount ? '　<span class="badge b-back">再申請' + (i.resubmitCount > 1 ? i.resubmitCount + '回目' : '') + '</span>' : '') + '</div>'
-      + '<div class="amt">¥' + yen(i.kingaku) + '</div>'
-      + '<div class="meta">' + esc(i.shozoku) + '　' + esc(i.kianja) + '　／　受付 ' + esc(fmtDate(i.receivedAt)) + '</div>'
-      + '</button>';
-  }).join('');
-  Array.prototype.forEach.call(el('list').querySelectorAll('.item'), function (b) {
-    b.addEventListener('click', function () { openDetail(find(b.getAttribute('data-no'))); });
-  });
+function load(){return post({action:'list',key:AUTO_KEYS[role]}).then(res=>{if(!res.ok)throw new Error(res.error);items=res.items||[];render();return items}).catch(e=>{$('list').innerHTML='<div class="empty">読み込めませんでした：'+esc(e.message)+'</div>';throw e})}
+function start(r){
+ role=r;try{localStorage.setItem('kessai_role',r)}catch(e){}
+ items=[];$('sums').innerHTML='';$('list').innerHTML='<div class="empty">読み込み中…</div>';
+ $('gate').hidden=true;$('listV').hidden=false;$('switchBtn').hidden=false;$('who').textContent=LABEL[r]+'　'+NAMES[r];
+ load().then(()=>{const no=new URLSearchParams(location.search).get('no');if(no){const f=items.find(x=>String(x.appNo)===no);if(f)openD(f)}}).catch(()=>{});
 }
-el('search').addEventListener('input', function () { state.q = this.value.trim(); renderList(); });
-
-function badgeCls(s) {
-  return { '本部確認待ち': 'b-honbu', '理事長確認待ち': 'b-rijicho', '決裁済': 'b-done', '差戻し': 'b-back', '却下': 'b-reject' }[s] || '';
-}
-function badge(s) { return '<span class="badge ' + badgeCls(s) + '">' + esc(stLabel(s)) + '</span>'; }
-function find(no) { return state.items.filter(function (i) { return String(i.appNo) === String(no); })[0]; }
-
-/* ======== 詳細 ======== */
-function openDetail(it) {
-  if (!it) return;
-  state.current = it;
-  el('dStatus').className = 'badge ' + badgeCls(it.status);
-  el('dStatus').textContent = stLabel(it.status);
-  el('dNo').textContent = it.appNo;
-  el('docPage').innerHTML = docHtml(it);
-  el('dFiles').innerHTML = it.files && it.files.length
-    ? it.files.map(function (f) { return '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">📎 ' + esc(f.name) + '</a>'; }).join('')
-    : '<span class="none">添付ファイルはありません</span>';
-  el('dHist').innerHTML = (it.history || []).slice().reverse().map(function (h) {
-    return '<li><div><b>' + esc(h.role) + '</b>　' + esc(h.name || '') + '　<b>' + esc(stLabel(h.action)) + '</b></div>'
-      + '<div class="when">' + esc(fmtDateTime(h.at)) + '</div>'
-      + (h.comment ? '<div class="cmt">' + esc(h.comment) + '</div>' : '') + '</li>';
-  }).join('');
-  renderAct(it);
-  el('overlay').classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
-  history.replaceState(null, '', '?no=' + encodeURIComponent(it.appNo));
-  fitDoc();
-}
-function closeDetail() {
-  el('overlay').classList.add('hidden');
-  document.body.style.overflow = '';
-  state.current = null;
-  history.replaceState(null, '', location.pathname);
-}
-el('closeBtn').addEventListener('click', closeDetail);
-el('printBtn').addEventListener('click', function () { window.print(); });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.current) closeDetail(); });
-
-function fitDoc() {
-  var area = el('docArea'), page = el('docPage'), scaler = el('docScaler');
-  var W = 794, H = 1123;
-  var wide = window.innerWidth > 900;
-  var availW = area.clientWidth - 36;
-  var availH = wide ? area.clientHeight - 36 : Infinity;
-  var s = Math.min(availW / W, availH / H, 1);
-  page.style.transform = 'scale(' + s + ')';
-  scaler.style.width = (W * s) + 'px';
-  scaler.style.height = (H * s) + 'px';
-}
-window.addEventListener('resize', function () { if (state.current) fitDoc(); });
-
-function renderAct(it) {
-  var box = el('actBox');
-  var canAct = it.status === mineStatus();
-  if (!canAct) {
-    var msg;
-    if (it.status === ST.HONBU) msg = '法人本部の確認待ちです。' + (state.role === 'rijicho' ? '本部が承認すると、理事長の承認欄が押せるようになります。' : '');
-    else if (it.status === ST.RIJICHO) msg = '理事長の確認待ちです。';
-    else if (it.status === ST.BACK) msg = '園長へ差し戻し中です。園長が修正して再申請すると、法人本部の確認待ちに戻ります。';
-    else if (it.status === ST.DONE) msg = '法人本部・理事長の承認がそろい、決裁済みです。';
-    else msg = '要相談となりました。この申請の手続きは終了しています。';
-    box.innerHTML = '<h3>操作</h3><div class="act-note">' + esc(msg) + '</div>';
-    return;
-  }
-  var savedName = ''; try { savedName = localStorage.getItem('kessai_name_' + state.role) || ''; } catch (e) {}
-  box.innerHTML = '<h3>' + ROLE_LABEL[state.role] + 'の判断</h3>'
-    + '<label for="aName">承認者の氏名</label>'
-    + '<input type="text" id="aName" value="' + esc(savedName) + '" placeholder="例）柴 明彦">'
-    + '<div class="hint">氏名は承認印に入ります（次回から自動で入ります）</div>'
-    + '<label for="aCmt">コメント</label>'
-    + '<textarea id="aCmt" placeholder="差戻し・要相談のときは理由を必ず入力してください。承認のときは任意です。"></textarea>'
-    + '<div class="act-btns">'
-    + '<button type="button" class="btn b-approve" data-d="承認">承認する</button>'
-    + '<button type="button" class="btn b-sendback" data-d="差戻し">差戻し</button>'
-    + '<button type="button" class="btn b-rej" data-d="却下">要相談</button>'
-    + '</div>';
-  Array.prototype.forEach.call(box.querySelectorAll('[data-d]'), function (b) {
-    b.addEventListener('click', function () { decide(b.getAttribute('data-d')); });
-  });
-}
-
-function decide(d) {
-  var it = state.current;
-  var name = el('aName').value.trim();
-  var cmt = el('aCmt').value.trim();
-  if (!name) { alert('承認者の氏名を入力してください'); el('aName').focus(); return; }
-  if (d !== '承認' && !cmt) { alert(stLabel(d) + 'の理由をコメント欄に入力してください'); el('aCmt').focus(); return; }
-  var next = d === '承認'
-    ? (state.role === 'honbu' ? '理事長の確認待ちに回ります。' : '決裁済みとなり、園長にメールで通知されます。')
-    : (d === '差戻し' ? '園長に修正用リンク付きのメールが届き、修正後に再申請されます。' : 'この申請は終了し、園長にメールで通知されます。');
-  if (!confirm('「' + it.kenmei + '」を【' + stLabel(d) + '】します。\n' + next + '\nよろしいですか？')) return;
-  try { localStorage.setItem('kessai_name_' + state.role, name); } catch (e) {}
-
-  Array.prototype.forEach.call(el('actBox').querySelectorAll('button'), function (b) { b.disabled = true; });
-
-  // 2026-10-20：保存の完了を待たず、押した瞬間に書類へハンコを押す（保存は裏で続ける）
-  stampNow(it, d, name, cmt);
-
-  api({ action: 'decide', key: state.key, appNo: it.appNo, decision: d, name: name, comment: cmt }).then(function (res) {
-    if (!res.ok) throw new Error(res.error || '保存できませんでした');
-    var idx = state.items.indexOf(it);
-    state.items[idx] = res.item;
-    renderList();
-    if (state.current === it) openDetail(res.item);
-    toast(d + 'しました（保存済み）');
-  }).catch(function (err) {
-    alert('保存できませんでした：' + err.message + '\nハンコは取り消しました。もう一度お試しください。');
-    load(false).then(function () { var fresh = find(it.appNo); if (fresh) openDetail(fresh); });
-  });
-}
-
-// 押した瞬間の表示：書類のハンコ・状態バッジを先に更新し、操作欄は「保存中」にする
-function stampNow(it, d, name, cmt) {
-  var at = new Date().toISOString();
-  var p = JSON.parse(JSON.stringify(it));
-  var rec = { decision: d, name: name, at: at, comment: cmt };
-  if (state.role === 'honbu') p.honbu = rec; else p.rijicho = rec;
-  p.status = d === '承認' ? (state.role === 'honbu' ? ST.RIJICHO : ST.DONE) : (d === '差戻し' ? ST.BACK : ST.REJECT);
-
-  el('docPage').innerHTML = docHtml(p);
-  var boxes = el('docPage').querySelectorAll('.stamp-box');
-  var box = boxes[state.role === 'honbu' ? 1 : 2];
-  var mine = box && box.querySelector('.seal');
-  if (mine) mine.classList.add('pon');
-  el('dStatus').className = 'badge ' + badgeCls(p.status);
-  el('dStatus').textContent = stLabel(p.status);
-
-  var note = document.createElement('div');
-  note.className = 'act-saving';
-  note.textContent = '保存しています…（書類は閉じても大丈夫です。ブラウザのタブは閉じないでください）';
-  el('actBox').appendChild(note);
-}
-
-/* ======== A4書類 ======== */
-function docHtml(p) {
-  var vendorRows = (p.vendors || []).map(function (v, i) {
-    if (!v.name && !v.amt) return '';
-    var adopted = String(p.adopt) === String(i + 1);
-    return '<tr class="' + (adopted ? 'adopted' : '') + '"><td>' + esc(v.name || '（未入力）') + '</td>'
-      + '<td class="amt">' + (v.amt ? '¥ ' + yen(v.amt) : '—') + '</td>'
-      + '<td class="adopt">' + (adopted ? '<span class="adopt-mark">採</span>' : '') + '</td></tr>';
-  }).join('');
-  var filled = (p.vendors || []).filter(function (v) { return v.name || v.amt; }).length;
-  var emptyRows = new Array(Math.max(0, 3 - filled) + 1).join('<tr><td>&nbsp;</td><td></td><td></td></tr>');
-  var files = p.files || [];
-  var filesText = files.length ? '📎 ' + files.map(function (f) { return f.name; }).join('　/　') : '添付ファイルなし';
-
-  return '<div class="doc-gen"><span>申請承認｜しおどめグループ</span><span>申請No. ' + esc(p.appNo) + '</span></div>'
-    + '<div class="doc-title">決裁申請書</div>'
-    + '<div class="doc-meta">'
-    +   '<div class="mk">起案日</div><div class="mv">' + esc(jpDate(p.kian_date)) + '</div>'
-    +   '<div class="mk">起案所属名</div><div class="mv">' + esc(p.shozoku || '—') + '</div>'
-    +   '<div class="mk">起案者名</div><div class="mv span3">' + esc(p.kianja || '') + '　（園長）</div>'
-    + '</div>'
-    + block('件名', p.kenmei, '')
-    + block('件名の説明・詳細理由', p.riyu, '', true)
-    + block('想定される効果', p.kouka, '（記入なし）')
-    + block('①　時期<span class="bsub">購入希望時期・採用時期など</span>', p.jiki, '（記入なし）')
-    + '<div class="doc-block"><div class="bh">②　業者<span class="bsub">相見積もり・採用業者に「採」の印</span></div>'
-    +   '<table class="doc-vendors"><thead><tr><th>業者名</th><th style="text-align:right">見積金額（税込）</th><th style="text-align:center">採用</th></tr></thead>'
-    +   '<tbody>' + vendorRows + emptyRows + '</tbody></table></div>'
-    + '<div class="doc-row2">'
-    +   '<div class="doc-block" style="margin-bottom:0"><div class="bh">③　金額</div>'
-    +     '<div class="doc-amount"><span class="yen-total">¥ ' + yen(p.kingaku) + '</span><span class="doc-budget-tag">' + esc(p.budget || '未選択') + '</span></div></div>'
-    +   '<div class="doc-block" style="margin-bottom:0"><div class="bh">見積書の添付</div>'
-    +     '<div class="doc-files-line' + (files.length ? '' : ' empty') + '">' + esc(filesText) + '</div></div>'
-    + '</div>'
-    + '<div class="doc-stamps-wrap"><div class="doc-stamps-title">決裁欄</div><div class="doc-stamps">'
-    +   stamp('園長（申請）', { decision: '申請', name: p.kianja, at: p.receivedAt })
-    +   stamp('法人本部', p.honbu)
-    +   stamp('理事長', p.rijicho)
-    + '</div><div class="doc-footer">決裁承認システムにより電子的に承認されたものです。</div></div>';
-}
-function block(title, text, emptyText, grow) {
-  var has = !!String(text || '').trim();
-  return '<div class="doc-block' + (grow ? ' grow' : '') + '"><div class="bh">' + title + '</div>'
-    + '<div class="bb' + (has ? '' : ' empty') + '">' + esc(has ? text : (emptyText || '未入力')) + '</div></div>';
-}
-function stamp(label, s) {
-  s = s || {};
-  var seal, date = '';
-  if (s.decision === '承認' || s.decision === '申請') {
-    seal = '<div class="seal"><span class="s1">' + (s.decision === '申請' ? '申請' : '承認') + '</span><span class="s2">' + esc(surname(s.name)) + '</span></div>';
-    date = fmtDate(s.at);
-  } else if (s.decision === '差戻し' || s.decision === '却下') {
-    seal = '<div class="seal gray"><span class="s1">' + esc(stLabel(s.decision)) + '</span><span class="s2">' + esc(surname(s.name)) + '</span></div>';
-    date = fmtDate(s.at);
-  } else {
-    seal = '<div class="seal-empty">未承認</div>';
-  }
-  return '<div class="stamp-box"><div class="sb-label">' + esc(label) + '</div><div class="sb-seal">' + seal + '</div><div class="sb-date">' + esc(date) + '</div></div>';
-}
-
-/* ======== 小道具 ======== */
-function el(id) { return document.getElementById(id); }
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function yen(v) { var d = String(v == null ? '' : v).replace(/[^\d]/g, ''); return d ? Number(d).toLocaleString('ja-JP') : '0'; }
-function surname(n) { n = String(n || '').trim(); return n.split(/[\s　]+/)[0].slice(0, 4); }
-function parseD(s) { if (!s) return null; var d = new Date(String(s).length <= 10 ? s + 'T00:00:00' : s); return isNaN(d) ? null : d; }
-function fmtDate(s) { var d = parseD(s); return d ? d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() : ''; }
-function fmtDateTime(s) { var d = parseD(s); return d ? fmtDate(s) + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2) : ''; }
-function jpDate(s) { var d = parseD(s); return d ? d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日' : '—'; }
-var toastTimer;
-function toast(msg) {
-  var t = el('toast'); t.textContent = msg; t.classList.remove('hidden');
-  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2600);
-}
-
-/* ======== デモ（GAS_URL未設定時のみ） ======== */
-var DEMO = null;
-function demoData() {
-  if (DEMO) return DEMO;
-  var h = function (role, name, action, at, comment) { return { role: role, name: name, action: action, at: at, comment: comment || '' }; };
-  var none = { decision: '', name: '', at: '', comment: '' };
-  DEMO = [
-    { appNo: 'K-2610-003', status: ST.HONBU, receivedAt: '2026-10-06T09:12:00', kian_date: '2026-10-06', shozoku: 'しおどめ保育園つくば', kianja: '山田 花子', email: 'demo@example.com',
-      kenmei: '業務用エアコンの入替について', riyu: '職員室のエアコンが故障し修理不能のため、新規に購入したい。\n冬季の保育環境を確保するため、早急な対応が必要。', kouka: '職員・園児が適温で過ごせ、体調不良のリスクを低減できる。', jiki: '令和8年11月末までに設置希望',
-      vendors: [{ name: '〇〇電機（株）', amt: '220000' }, { name: '△△空調サービス', amt: '245000' }, { name: '□□電器商会', amt: '268000' }], adopt: '1', kingaku: '220000', budget: '予算内',
-      files: [{ name: '見積書_〇〇電機.pdf', url: '#' }, { name: '見積書_△△空調.pdf', url: '#' }], honbu: none, rijicho: none, resubmitCount: 0,
-      history: [h('園長', '山田 花子', '申請', '2026-10-06T09:12:00')] },
-    { appNo: 'K-2610-002', status: ST.RIJICHO, receivedAt: '2026-10-03T14:40:00', kian_date: '2026-10-03', shozoku: 'しおどめ保育園三郷中央', kianja: '佐藤 一郎', email: 'demo@example.com',
-      kenmei: '園庭遊具（すべり台）の修繕', riyu: '点検で支柱の腐食が見つかったため修繕したい。', kouka: '', jiki: '令和8年10月中',
-      vendors: [{ name: '◇◇遊具', amt: '480000' }, { name: '☆☆造園', amt: '512000' }, { name: '', amt: '' }], adopt: '1', kingaku: '480000', budget: '予算外',
-      files: [], honbu: { decision: '承認', name: '木村 太郎', at: '2026-10-04T10:05:00', comment: '安全面から早期対応が妥当' }, rijicho: none, resubmitCount: 1,
-      history: [h('園長', '佐藤 一郎', '申請', '2026-10-01T11:00:00'), h('法人本部', '木村 太郎', '差戻し', '2026-10-02T09:30:00', '相見積もりを2社以上取ってください'), h('園長', '佐藤 一郎', '再申請', '2026-10-03T14:40:00'), h('法人本部', '木村 太郎', '承認', '2026-10-04T10:05:00', '安全面から早期対応が妥当')] },
-    { appNo: 'K-2609-011', status: ST.DONE, receivedAt: '2026-09-20T10:00:00', kian_date: '2026-09-20', shozoku: 'しおどめ保育園稲城', kianja: '鈴木 和子', email: 'demo@example.com',
-      kenmei: '午睡用コットの追加購入', riyu: '園児数増加に伴いコットが不足しているため。', kouka: '', jiki: '',
-      vendors: [{ name: '◎◎保育用品', amt: '86000' }, { name: '', amt: '' }, { name: '', amt: '' }], adopt: '1', kingaku: '86000', budget: '予算内',
-      files: [], honbu: { decision: '承認', name: '木村 太郎', at: '2026-09-21T09:00:00', comment: '' }, rijicho: { decision: '承認', name: '柴 明彦', at: '2026-09-22T16:20:00', comment: '' }, resubmitCount: 0,
-      history: [h('園長', '鈴木 和子', '申請', '2026-09-20T10:00:00'), h('法人本部', '木村 太郎', '承認', '2026-09-21T09:00:00'), h('理事長', '柴 明彦', '承認', '2026-09-22T16:20:00')] }
-  ];
-  return DEMO;
-}
-function demoApi(b) {
-  var role = b.key === 'rijicho' ? 'rijicho' : (b.key ? 'honbu' : '');
-  if (b.action === 'login' || b.action === 'list') {
-    if (!role) return { ok: false, error: '合言葉が違います' };
-    return b.action === 'login' ? { ok: true, role: role } : { ok: true, role: role, items: JSON.parse(JSON.stringify(demoData())) };
-  }
-  if (b.action === 'decide') {
-    var it = demoData().filter(function (i) { return i.appNo === b.appNo; })[0];
-    var at = new Date().toISOString().slice(0, 19);
-    var rec = { decision: b.decision, name: b.name, at: at, comment: b.comment };
-    if (role === 'honbu') it.honbu = rec; else it.rijicho = rec;
-    it.status = b.decision === '承認' ? (role === 'honbu' ? ST.RIJICHO : ST.DONE) : (b.decision === '差戻し' ? ST.BACK : ST.REJECT);
-    it.history.push({ role: ROLE_LABEL[role], name: b.name, action: b.decision, at: at, comment: b.comment });
-    return { ok: true, item: JSON.parse(JSON.stringify(it)) };
-  }
-  return { ok: false, error: '不明な操作です' };
-}
-
-/* ======== 起動 ======== */
-(function start() {
-  if (!GAS_URL) {
-    el('loginView').querySelector('p').innerHTML += '<br><b>デモ表示：</b>見本データを表示します。';
-  }
-  var savedRole = ''; try { savedRole = localStorage.getItem('kessai_role') || ''; } catch (e) {}
-  if (!AUTO_KEYS[savedRole]) { showLogin(); return; }
-  showLogin('開いています…');
-  doLogin(savedRole);
-})();
+document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>start(b.dataset.role));
+$('switchBtn').onclick=()=>{try{localStorage.removeItem('kessai_role')}catch(e){}closeD();$('listV').hidden=true;$('switchBtn').hidden=true;$('gate').hidden=false;$('who').textContent=''};
+let saved='';try{saved=localStorage.getItem('kessai_role')||''}catch(e){}
+if(AUTO_KEYS[saved])start(saved);else $('gate').hidden=false;
 </script>
 </body>
 </html>
