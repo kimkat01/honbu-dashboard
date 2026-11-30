@@ -100,6 +100,14 @@
   .expl{font-size:12.5px;font-weight:700;color:#222;margin-top:4px;line-height:1.5}
   .two{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:stretch}
   .two>table{height:100%}
+  table.hz th,table.hz td{text-align:center;padding:2px 5px}
+  table.hz th{width:auto}
+  table.hz tr>th:first-child{text-align:left;width:9.5em}
+  table.hz td.ovr{color:#b02a2a;font-weight:800}
+  table.hz tr.need td{text-align:left}
+  table.hz small,table.rt2 small{font-size:11.5px}
+  table.rt2{margin-top:4px}
+  table.rt2 td{line-height:1.45}
   table.rt th{width:9.6em;white-space:normal;line-height:1.35;font-size:13px}
   table.rt th small,table.rt td small{font-size:11.5px}
   table.rt td{line-height:1.45}   /* 左右の表の下をそろえる（2026-11-29） */
@@ -114,19 +122,27 @@
   .reply .rrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-weight:700}
   .reply label.op{display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:15px}
   .reply label.op input{width:17px;height:17px}
-  .reply textarea{width:100%;box-sizing:border-box;min-height:70px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid #000;border-radius:4px;resize:vertical}
+  .reply .rside{display:flex;gap:10px;align-items:stretch}
+  .reply .rleft{display:flex;flex-direction:column;gap:3px;font-weight:700;white-space:nowrap}
+  .reply .rwho{font-size:12px;color:#444;margin-top:auto}
+  .reply textarea{flex:1;width:auto;box-sizing:border-box;min-height:130px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid #000;border-radius:4px;resize:vertical}
   .reply input.who{font:inherit;font-size:14px;padding:4px 8px;border:1px solid #000;border-radius:4px;width:11em}
   .reply .send{background:#1f6feb;color:#fff;border:none;border-radius:8px;padding:9px 22px;font-weight:800;font-size:15px;cursor:pointer}
   .reply .send:disabled{opacity:.5;cursor:default}
   .reply .msg{font-size:13px;font-weight:700}
   .reply .done{background:#f1faf4;border:1px solid #17784a;color:#17784a;border-radius:6px;padding:6px 10px;font-weight:700;margin-top:6px;white-space:pre-wrap}
   .printonly{display:none}
+  #kpi4-cap{margin-bottom:0}
+  #kpi4-emp{margin-top:1px}
   /* 1. 自園の運営状況（2026-11-28）：採用前申請で園長が見た月次収支レポートの4つの指標と、園長の判定 */
   table.unei th{width:auto;text-align:center}
   table.unei td{text-align:center}
   table.unei td.l{text-align:left}
   table.unei tr.ov td{background:#fdf0dc;font-weight:700}
   .mis{color:#b02a2a;font-weight:800}
+  .jline{border:1px solid #aaa;padding:4px 8px;margin-top:6px;font-size:13px;line-height:1.7}
+  .jline small{font-size:11.5px;font-weight:700}
+  .jline .jh{display:inline-block;background:#f0f2f7;border:1px solid #ccc;border-radius:3px;padding:0 6px;margin-right:6px;font-size:12px}
   table.jdg{width:100%}
   table.jdg th{width:auto;text-align:center;font-size:12px}
   table.jdg td{text-align:center;vertical-align:top;font-size:13px;line-height:1.5}
@@ -145,7 +161,9 @@
     @page{size:A4;margin:0}
     body{background:#fff}
     header,.side,.toolbar,.noprint{display:none!important}
-    .printonly{display:block!important}
+    /* 4. 本部の判断：印刷も画面と同じ形で（ボタンだけ外す）2026-11-30 */
+    .reply .send,.reply #rp-msg{display:none!important}
+    .reply textarea{min-height:150px;resize:none}
     .wrap{display:block;padding:0;max-width:none}
     .viewer{display:block}
     .page{box-shadow:none;width:794px;min-height:0;padding:30px 34px;margin:0;max-width:none}
@@ -368,19 +386,17 @@
   function replyHtml(r){
     const st=stText(r['ステータス']), done=/可決|相談|不採用|採用決定|承認|却下/.test(st);
     const cur=done?st:'';
-    const sent=done||has(r['本部コメント'])?`<div class="done">返信済み：${esc(st)}${has(r['本部確認者'])?'　確認者：'+esc(r['本部確認者']):''}${has(r['本部確認日時'])?'　'+esc(r['本部確認日時']):''}${has(r['本部コメント'])?'\n'+esc(r['本部コメント']):''}</div>`:'';
-    return `<div class="reply noprint" id="reply">
-        <div class="rrow">判定：${REPLY_ST.map(x=>`<label class="op"><input type="radio" name="rp-st" value="${x}"${cur.indexOf(x)===0?' checked':''}>${x}</label>`).join('')}
-          <span style="margin-left:auto">確認者：理事長</span></div>
-        <textarea id="rp-cmt" placeholder="園長へのコメント（なくても送れます。園長の「これまでの申請」に表示されます）">${esc(r['本部コメント']||'')}</textarea>
+    const sent=done||has(r['本部コメント'])?`<div class="done">返信済み：${esc(st)}${has(r['本部確認者'])?'　確認者：'+esc(r['本部確認者']):''}${has(r['本部確認日時'])?'　'+esc(r['本部確認日時']):''}</div>`:'';
+    return `<div class="reply" id="reply">
+        <div class="rside"><div class="rleft"><div>判定</div>${REPLY_ST.map(x=>`<label class="op"><input type="radio" name="rp-st" value="${x}"${cur.indexOf(x)===0?' checked':''}>${x}</label>`).join('')}<div class="rwho">確認者：理事長</div></div>
+        <textarea id="rp-cmt" rows="5" placeholder="園長へのコメント（なくても送れます。園長の「これまでの申請」に表示されます）">${esc(r['本部コメント']||'')}</textarea></div>
         <div class="rrow" style="margin:6px 0 0"><button type="button" class="send" id="rp-send">${sent?'内容を直して返信し直す':'園長に返信する'}</button><span class="msg" id="rp-msg"></span></div>
         ${sent}
-      </div>
-      <table class="memo printonly"><tr><th>判定</th><td>${esc(st)}${has(r['本部確認者'])?'　確認者：'+esc(r['本部確認者']):''}${has(r['本部確認日時'])?'　'+esc(r['本部確認日時']):''}</td></tr>
-        <tr><th>本部コメント</th><td>${esc(r['本部コメント']||'')}</td></tr></table>`;
+      </div>`;
   }
   function wireReply(r){
     const btn=$('rp-send'); if(!btn) return;
+    { const ta=$('rp-cmt'); const grow=()=>{ ta.style.height='auto'; ta.style.height=Math.max(130,ta.scrollHeight+2)+'px'; }; ta.addEventListener('input',grow); grow(); }   // ⑥ 書くと広がる
     btn.onclick=()=>{
       const st=(document.querySelector('input[name=rp-st]:checked')||{}).value, cmt=$('rp-cmt').value.trim(), who='理事長', msg=$('rp-msg');
       if(!st){ msg.style.color='#b02a2a'; msg.textContent='判定を選んでください'; return; }
@@ -418,14 +434,9 @@
     const cell=(a,auto,over,num)=>{ if(!a) return '<td>—</td>';
       const mis=over&&a!==auto;
       return `<td>${mis?`<span class="mis">${esc(a)}</span>`:`<b>${esc(a)}</b>`}<br><small>${num}</small>${mis?'<br><small class="mis">※数字と違う</small>':''}</td>`; };
-    return `<div class="kpi4-cap">園長の判定（申請画面「運営状況の確認」で園長が答えたもの）</div>
-      <table class="jdg">
-        <tr><th>人件費率をどう見たか</th><th>保育士の人数をどう見たか</th><th>確認</th></tr>
-        <tr>${cell(u.ansLabor,'高い',ovL,`レポート ${n(u.labor)}%（目安 ${u.laborTarget}%以内）`)}
-          ${cell(u.ansStaff,'多い',ovN,`常勤換算 ${n(u.fte)}名（上限 ${n(u.up)}名）`)}
-          <td>${u.agreed?'☑ 収支と職員の人数を確認したうえで申請':'<span class="mis">未チェック</span>'}</td></tr>
-        ${u.reason?`<tr><th colspan="3" style="text-align:left">採用が必要な理由（園長の判定が数字と違うときに記入）</th></tr><tr><td colspan="3" style="text-align:left;white-space:pre-wrap">${esc(u.reason)}</td></tr>`:''}
-      </table>`;
+    const ans=(a,auto,over,num)=>!a?'—':((over&&a!==auto)?`<span class="mis">${esc(a)}</span>`:`<b>${esc(a)}</b>`)+`<small>（${num}）</small>`+((over&&a!==auto)?'<span class="mis"> ※数字と違う</span>':'');
+    return `<div class="jline"><b class="jh">園長の判定</b>人件費率＝${ans(u.ansLabor,'高い',ovL,`${n(u.labor)}%・目安${u.laborTarget}%以内`)}　／　保育士の人数＝${ans(u.ansStaff,'多い',ovN,`常勤換算${n(u.fte)}名・上限${n(u.up)}名`)}　／　${u.agreed?'☑ 確認済み':'<span class="mis">未チェック</span>'}
+      ${u.reason?`<br><b class="jh">採用が必要な理由</b>${esc(u.reason)}`:''}</div>`;
   }
   function uneiTable(u,withAns){
     const n=v=>v==null?'—':v, up=u.up, base=u.base;
@@ -471,9 +482,24 @@
     if(d.fteNote||d.extraNote) root.querySelectorAll('.kf.l').forEach(el=>{ const h=el.innerHTML; const i=h.indexOf('<br>常勤換算：'); if(i>=0) el.innerHTML=h.slice(0,i); });
     if(k4){ [...k4.children].forEach(c=>{ if(!c.classList.contains('kpair')&&/定員充足度/.test(c.textContent)) c.remove(); });
       const st=document.createElement('style'); st.textContent='.v3 .k4{grid-template-columns:repeat(3,minmax(0,1fr))!important}'
-        +'.v3 .kh .sm{font-size:26px!important}'
-        +'.v3 .k4 svg{max-height:165px;display:block;margin:0 auto}';   // グラフの高さを抑えて、3枚のカードの天地を詰める   // カードの見出し（人件費率・園の配置・国基準）を大きく（2026-11-29）
+        +'.v3 .kh .sm{font-size:24px!important}'
+        +'.v3 .k4 svg{max-height:108px;display:block;margin:0 auto}'
+        +'.v3 .kr{padding-top:0!important;padding-bottom:0!important;margin:0!important;line-height:1.5!important}'
+        +'.v3 .kover{margin:3px 0!important;padding:2px 8px!important}'
+        +'.v3 .kf{margin-top:2px!important;line-height:1.35!important}'
+        +'.v3 .k4>.kb>.kf+.kf{margin-top:9px!important}'   // 人件費率：下の3行の間をあける（2026-11-30）
+        +'.v3 .kpair>.kb:last-child{display:flex!important;flex-direction:column;gap:4px}.v3 .kpair>.kb:last-child>div:empty{display:none}'   // 国基準：数字とグラフの間の空きを詰める
+        +'.klg{display:none!important}.v3 .kh{margin-bottom:2px!important}.v3 .kb{padding-top:6px!important;padding-bottom:6px!important}';   // ② 2026-11-30 さらに詰める   // グラフの高さを抑えて、3枚のカードの天地を詰める   // カードの見出し（人件費率・園の配置・国基準）を大きく（2026-11-29）
       root.appendChild(st);
+      // ② 重なる説明を外す：「常勤換算：適正を○名超え」（上の赤い帯と同じ）と「黒の点線＝適正上限」
+      root.querySelectorAll('.kf.l').forEach(el=>{ const tx=el.textContent.trim();
+        if(/^常勤換算：適正/.test(tx)||/^保育士：園長/.test(tx)){ el.remove(); return; }   // 赤い帯と重なる・説明の補足は外す
+        el.innerHTML=el.innerHTML.replace(/^0歳 [^<]*<br>/,'').replace(/<br>黒の点線＝適正上限（常勤換算）/,''); });   // 国基準の年齢ごとの内訳は上の表と同じなので外す
+      // ⑤ 「全職員 ○名（…）」は見出しの行へ
+      const klg=root.querySelector('.klg'), cap=$('kpi4-cap'); if(klg&&cap) cap.textContent=klg.textContent.trim();
+      // 正規職員・パートの人数（保育士）：常勤換算の内訳「常勤○名×1.0＋短時間○名…」から（2026-11-30）
+      const em=$('kpi4-emp'), mm=String(d.fteNote||'').match(/常勤(\d+)名.*?短時間(\d+)名/);
+      if(em&&mm){ em.textContent=`正規職員 ${mm[1]}名　パート ${mm[2]}名（保育士）`; em.hidden=false; }
       // 園の配置・国基準のグラフ：一番上のうすい線（目盛りの上限）を外し、適正の点線の上の空きを詰める（2026-11-29）
       root.querySelectorAll('svg[aria-label="園の保育士と常勤換算"],svg[aria-label="国基準と適正上限"]').forEach(svg=>{
         svg.querySelectorAll('line').forEach(l=>{ if(l.getAttribute('y1')==='15'&&l.getAttribute('y2')==='15') l.remove(); });
@@ -538,20 +564,20 @@
     if(h.skipped){
       h_html=`<div class="expl">保育士以外の採用のため、配置基準の確認は省略されています。</div>`;
     }else{
-      h_html=`<div class="two">
-        <table class="grid"><tr><th>年齢</th><th>定員<br><small>（${TEIIN_YEAR}）</small></th><th>在籍</th><th>基準</th><th>必要人数</th></tr>
-          ${h.rows.map(x=>`<tr><td>${x.a}歳児</td><td class="num">${tei.a[x.a]==null?'—':tei.a[x.a]+'人'}${tei.note&&tei.note[x.a]?`<br><small>${tei.note[x.a]}</small>`:''}</td><td class="num"${tei.a[x.a]!=null&&x.n>tei.a[x.a]?' style="color:#b02a2a;font-weight:800"':''}>${x.n}人</td><td>${x.ratio}:1</td><td class="num">${x.need}人</td></tr>`).join('')}
-          <tr><td>合計</td><td class="num">${teiSum?teiSum+'人':'—'}</td><td class="num">${nSum}人${teiSum?`<br><small>充足率 ${Math.round(nSum/teiSum*100)}%</small>`:''}</td><td></td><td class="num">${h.base}人</td></tr>
-          ${h.ad.map(a=>`<tr><td colspan="4" style="text-align:left">${esc(a[0])}</td><td class="num">+${a[1]}人</td></tr>`).join('')}
-          <tr><th colspan="4" style="text-align:left">必要な保育士（常勤換算）</th><th class="num">${h.need}人</th></tr></table>
-        <table class="rt"><tr><th>施設種別</th><td>${esc(h.typ)}</td></tr>
-          <tr><th>必要数</th><td><b>${h.need}人</b></td></tr>
-          <tr><th id="now-fte-th">現状の常勤換算<br><small>（職員マスタ）</small></th><td id="now-fte">確認中…</td></tr>
-          <tr id="fte-note-row" hidden><th>常勤換算の内訳</th><td id="fte-note"></td></tr>
-          <tr><th>過不足</th><td id="now-diff">確認中…</td></tr>
-          ${(()=>{ try{ const c=r['計算データ']?JSON.parse(r['計算データ']):null; return c&&c.plusReason?`<tr><th>プラスでも<br>やむを得ない理由</th><td>${esc(c.plusReason)}</td></tr>`:''; }catch(e){ return ''; } })()}</table>
-      </div>
-      <div class="kpi4-cap">月次収支レポート「② 運営の指標」（今日時点。定員充足度は上の表のとおり）</div>
+      // ① 年齢を横に並べ、右の表は下に2列で（2026-11-30 天地を詰める）
+      const plusR=(()=>{ try{ const c=r['計算データ']?JSON.parse(r['計算データ']):null; return c&&c.plusReason||''; }catch(e){ return ''; } })();
+      const over=x=>tei.a[x.a]!=null&&x.n>tei.a[x.a];
+      h_html=`<table class="hz">
+          <tr><th>年齢</th>${h.rows.map(x=>`<th>${x.a}歳児</th>`).join('')}<th>合計</th></tr>
+          <tr><th>定員<small>（${TEIIN_YEAR}）</small></th>${h.rows.map(x=>`<td>${tei.a[x.a]==null?'—':tei.a[x.a]+'人'}${tei.note&&tei.note[x.a]?`<br><small>${tei.note[x.a]}</small>`:''}</td>`).join('')}<td>${teiSum?teiSum+'人':'—'}</td></tr>
+          <tr><th>在籍</th>${h.rows.map(x=>`<td${over(x)?' class="ovr"':''}>${x.n}人</td>`).join('')}<td>${nSum}人${teiSum?`<small>（充足率 ${Math.round(nSum/teiSum*100)}%）</small>`:''}</td></tr>
+          <tr><th>基準</th>${h.rows.map(x=>`<td>${x.ratio}:1</td>`).join('')}<td></td></tr>
+          <tr><th>必要人数</th>${h.rows.map(x=>`<td>${x.need}人</td>`).join('')}<td>${h.base}人</td></tr>
+          <tr class="need"><th>必要な保育士<small>（常勤換算）</small></th><td colspan="7">${h.ad.length?h.ad.map(a=>`${esc(a[0])} +${a[1]}人`).join('　')+'　→　':''}<b>${h.need}人</b></td></tr></table>
+        <table class="c2 rt2"><tr><th id="now-fte-th">現状の常勤換算<br><small>（職員マスタ）</small></th><td id="now-fte">確認中…</td><th>過不足</th><td id="now-diff">確認中…</td></tr>
+          <tr id="fte-note-row" hidden><th>常勤換算の内訳</th><td id="fte-note" colspan="3"></td></tr>
+          ${plusR?`<tr><th>プラスでも<br>やむを得ない理由</th><td colspan="3">${esc(plusR)}</td></tr>`:''}</table>
+      <div class="kpi4-cap" id="kpi4-cap"></div><div class="kpi4-cap" id="kpi4-emp" hidden></div>
       <div class="kpi4" id="kpi4"><div class="expl">月次収支レポートを読み込んでいます…</div></div>
       `;
     }
@@ -570,9 +596,9 @@
       <h3>2. 求人の条件</h3>
       ${grid2([['給与',r['給与']],['勤務時間',r['勤務時間']],['待遇',r['待遇'],1]])}
       <h3>3. 賃金</h3>
-      ${grid2([['想定年収（1人）',has(r['想定年収（1人）'])?yen(r['想定年収（1人）']):''],['採用経費（最大）',has(r['採用経費（最大）'])?yen(fee):''],
-        ['紹介会社等',r['利用予定の紹介会社等']||r['紹介会社_派遣を使うか'],1],['年収の内訳',r['人件費シミュレーション内訳'],1]],
-        annual?`<tr><th>初年度の合計<br><small>（最大）</small></th><td colspan="3"><b>${yen(annual+fee)}</b>（年間人件費＋採用経費）</td></tr>${jk.rows}`:jk.rows)}
+      <table class="c2"><tr><th>想定年収（1人）</th><td>${has(r['想定年収（1人）'])?yen(r['想定年収（1人）']):'—'}</td>
+          <th>初年度の合計<br><small>（最大）</small></th><td>${annual?`<b>${yen(annual+fee)}</b><br><small>人件費 ${yen(annual)}＋採用経費 ${yen(fee)}</small>`:'—'}</td></tr>
+        ${has(r['利用予定の紹介会社等']||r['紹介会社_派遣を使うか'])?`<tr><th>紹介会社等</th><td colspan="3">${esc(r['利用予定の紹介会社等']||r['紹介会社_派遣を使うか'])}</td></tr>`:''}${jk.rows}</table>
       <h3>4. 本部の判断（園長への返信）</h3>
       ${replyHtml(r)}`;
   }
