@@ -364,16 +364,15 @@
     return `<table class="c2">${h}${extra||''}</table>`;
   }
   /* 4. 本部の判断（園長への返信）2026-11-30：判定・コメント・確認者を入れて「園長に返信」。採用申請システムの replyStage1 で書き込む */
-  const REPLY_ST=['可決','相談','不採用'];
+  const REPLY_ST=['可決','相談'];   // 判定は2つだけ（2026-11-30）。確認者は理事長で固定、コメントは任意
   function replyHtml(r){
     const st=stText(r['ステータス']), done=/可決|相談|不採用|採用決定|承認|却下/.test(st);
-    const who=(()=>{ try{ return localStorage.getItem('saiyo_reply_who')||''; }catch(e){ return ''; } })();
     const cur=done?st:'';
     const sent=done||has(r['本部コメント'])?`<div class="done">返信済み：${esc(st)}${has(r['本部確認者'])?'　確認者：'+esc(r['本部確認者']):''}${has(r['本部確認日時'])?'　'+esc(r['本部確認日時']):''}${has(r['本部コメント'])?'\n'+esc(r['本部コメント']):''}</div>`:'';
     return `<div class="reply noprint" id="reply">
         <div class="rrow">判定：${REPLY_ST.map(x=>`<label class="op"><input type="radio" name="rp-st" value="${x}"${cur.indexOf(x)===0?' checked':''}>${x}</label>`).join('')}
-          <span style="margin-left:auto">確認者：<input class="who" id="rp-who" value="${esc(has(r['本部確認者'])?r['本部確認者']:who)}" placeholder="例）木村"></span></div>
-        <textarea id="rp-cmt" placeholder="園長へのコメント（園長の「これまでの申請」に表示されます）">${esc(r['本部コメント']||'')}</textarea>
+          <span style="margin-left:auto">確認者：理事長</span></div>
+        <textarea id="rp-cmt" placeholder="園長へのコメント（なくても送れます。園長の「これまでの申請」に表示されます）">${esc(r['本部コメント']||'')}</textarea>
         <div class="rrow" style="margin:6px 0 0"><button type="button" class="send" id="rp-send">${sent?'内容を直して返信し直す':'園長に返信する'}</button><span class="msg" id="rp-msg"></span></div>
         ${sent}
       </div>
@@ -383,12 +382,9 @@
   function wireReply(r){
     const btn=$('rp-send'); if(!btn) return;
     btn.onclick=()=>{
-      const st=(document.querySelector('input[name=rp-st]:checked')||{}).value, cmt=$('rp-cmt').value.trim(), who=$('rp-who').value.trim(), msg=$('rp-msg');
+      const st=(document.querySelector('input[name=rp-st]:checked')||{}).value, cmt=$('rp-cmt').value.trim(), who='理事長', msg=$('rp-msg');
       if(!st){ msg.style.color='#b02a2a'; msg.textContent='判定を選んでください'; return; }
-      if(!who){ msg.style.color='#b02a2a'; msg.textContent='確認者を入れてください'; return; }
-      if(st!=='可決'&&!cmt){ msg.style.color='#b02a2a'; msg.textContent=st+'のときは、園長へのコメントを書いてください'; return; }
       if(!confirm(`${r['施設名']||''}の園長に「${st}」で返信します。よろしいですか？`)) return;
-      try{ localStorage.setItem('saiyo_reply_who',who); }catch(e){}
       btn.disabled=true; msg.style.color='#333'; msg.textContent='送信しています…';
       fetch(GAS,{method:'POST',body:JSON.stringify({action:'replyStage1',data:{id:r['申請ID'],status:st,comment:cmt,checker:who}}),redirect:'follow'})
         .then(x=>x.text()).then(t=>{ let j; try{ j=JSON.parse(t); }catch(e){ throw new Error('応答を読めません'); }
@@ -572,11 +568,10 @@
       ${h_html}
       ${judgeHtml(r)}
       <h3>2. 求人の条件</h3>
-      ${grid2([['給与',r['給与']],['勤務時間',r['勤務時間']],['待遇',r['待遇']],['応募条件',r['応募条件']]])}
-      <h3>3. 費用</h3>
-      ${grid2([['想定年収（1人）',has(r['想定年収（1人）'])?yen(r['想定年収（1人）']):''],['人件費（年間）',annual?yen(annual):''],
-        ['紹介会社等',r['利用予定の紹介会社等']||r['紹介会社_派遣を使うか'],1],
-        ['採用経費（最大）',has(r['採用経費（最大）'])?yen(fee):''],['人件費（年度末まで）',fy?yen(fy):''],['年収の内訳',r['人件費シミュレーション内訳'],1]],
+      ${grid2([['給与',r['給与']],['勤務時間',r['勤務時間']],['待遇',r['待遇'],1]])}
+      <h3>3. 賃金</h3>
+      ${grid2([['想定年収（1人）',has(r['想定年収（1人）'])?yen(r['想定年収（1人）']):''],['採用経費（最大）',has(r['採用経費（最大）'])?yen(fee):''],
+        ['紹介会社等',r['利用予定の紹介会社等']||r['紹介会社_派遣を使うか'],1],['年収の内訳',r['人件費シミュレーション内訳'],1]],
         annual?`<tr><th>初年度の合計<br><small>（最大）</small></th><td colspan="3"><b>${yen(annual+fee)}</b>（年間人件費＋採用経費）</td></tr>${jk.rows}`:jk.rows)}
       <h3>4. 本部の判断（園長への返信）</h3>
       ${replyHtml(r)}`;
