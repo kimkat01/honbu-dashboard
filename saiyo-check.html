@@ -110,6 +110,8 @@
   table.unei td.l{text-align:left}
   table.unei tr.ov td{background:#fdf0dc;font-weight:700}
   .mis{color:#b02a2a;font-weight:800}
+  table.judge th{width:auto;text-align:center;font-size:12px}
+  table.judge td{text-align:center;vertical-align:top;font-size:13px;line-height:1.5}
   /* 2. 配置基準の確認：月次収支レポートの運営の指標4カードを横1列で（2026-11-28） */
   .kpi4-cap{margin:8px 0 2px;font-size:12.5px;font-weight:700;color:#444}
   /* カードは幅1000pxで描いて、枠の幅に合わせて縮める（印刷で幅が変わっても崩れないように）。中身はシャドウDOMに直接描く */
@@ -348,6 +350,23 @@
       <tr><th>園長の確認</th><td>${u.agreed?'☑ 自園の収支と職員の人数を確認したうえで、採用が必要と判断して申請':'—'}</td></tr></table>
     <div class="expl">※月次収支レポート「② 運営の指標」の、申請した時点の数字です。適正範囲の上限＝国基準の常勤換算（年齢ごとに在籍÷配置基準を小数で合計）×係数（月次収支レポートと同じ。いまは1.6）。人件費率の目安は70%。この常勤換算は月の勤務実績から出した数で、下の「1. 配置基準の確認」の常勤換算（職員マスタの所定労働時間から計算）とは出し方が違います。</div>`;
   }
+  /* 園長の判定（採用前申請「2. 運営状況の確認」で園長が入力したもの）を確認表に出す（2026-11-30） */
+  function judgeHtml(r){
+    const u=uneiOf(r); if(!u||!u.ok) return '';
+    const n=v=>v==null?'—':v;
+    const ovL=u.labor!=null&&u.labor>u.laborTarget, ovN=u.fte!=null&&u.up!=null&&u.fte>u.up;
+    const cell=(a,auto,over,num)=>{ if(!a) return '<td>—</td>';
+      const mis=over&&a!==auto;
+      return `<td>${mis?`<span class="mis">${esc(a)}</span>`:`<b>${esc(a)}</b>`}<br><small>${num}</small>${mis?'<br><small class="mis">※数字と違う</small>':''}</td>`; };
+    return `<div class="kpi4-cap">園長の判定（申請画面「運営状況の確認」で園長が答えたもの）</div>
+      <table class="judge">
+        <tr><th>人件費率をどう見たか</th><th>保育士の人数をどう見たか</th><th>確認</th></tr>
+        <tr>${cell(u.ansLabor,'高い',ovL,`レポート ${n(u.labor)}%（目安 ${u.laborTarget}%以内）`)}
+          ${cell(u.ansStaff,'多い',ovN,`常勤換算 ${n(u.fte)}名（上限 ${n(u.up)}名）`)}
+          <td>${u.agreed?'☑ 収支と職員の人数を確認したうえで申請':'<span class="mis">未チェック</span>'}</td></tr>
+        ${u.reason?`<tr><th colspan="3" style="text-align:left">採用が必要な理由（園長の判定が数字と違うときに記入）</th></tr><tr><td colspan="3" style="text-align:left;white-space:pre-wrap">${esc(u.reason)}</td></tr>`:''}
+      </table>`;
+  }
   function uneiTable(u,withAns){
     const n=v=>v==null?'—':v, up=u.up, base=u.base;
     const jn=v=>v==null?'—':v<base?'国基準を下回る':v<=up?'適正範囲内':`適正を${r1(v-up)}名超え`;
@@ -487,6 +506,7 @@
       <!-- 「1. 自園の運営状況」は、2. の運営の指標カードと重なるため外した（2026-11-29） -->
       <h3>1. 配置基準の確認<small id="haichi-sum">${esc(r['配置基準の確認']||'')}</small></h3>
       ${h_html}
+      ${judgeHtml(r)}
       <h3>2. 求人の条件</h3>
       <table>${row('給与',r['給与'])}${row('勤務時間',r['勤務時間'])}${row('待遇',r['待遇'])}${row('応募条件',r['応募条件'])}</table>
       <h3>3. 費用</h3>
