@@ -283,9 +283,9 @@ h3{font-size:15px;margin:0 0 8px}
   var STATS_HTML =
     '<div class="kpis">' +
       '<div class="kpi"><div class="t">今日の閲覧数</div><div class="v" id="kToday"></div><svg id="sv7"></svg><div class="s">直近7日（右端が今日）</div></div>' +
-      '<div class="kpi"><div class="t">今月の閲覧数</div><div class="v" id="kMonth"></div><svg id="svCum"></svg><div class="s" id="kMonthS">今月の積み上げ</div></div>' +
-      '<div class="kpi"><div class="t">今月の訪問者数</div><div class="v" id="kVis"></div><div class="bar2" id="visBar"></div><div class="s" id="visTxt"></div></div>' +
-      '<div class="kpi"><div class="t">スマホから見た人</div><div class="v" id="kSp"></div><svg id="svDonut" viewBox="0 0 100 56"></svg><div class="s">● スマホ ● PC・タブレット</div></div>' +
+      '<div class="kpi"><div class="t" id="tMonth">今月の閲覧数</div><div class="v" id="kMonth"></div><svg id="svCum"></svg><div class="s" id="kMonthS">今月の積み上げ</div></div>' +
+      '<div class="kpi"><div class="t" id="tVis">今月の訪問者数</div><div class="v" id="kVis"></div><div class="bar2" id="visBar"></div><div class="s" id="visTxt"></div></div>' +
+      '<div class="kpi"><div class="t" id="tSp">スマホから見た人</div><div class="v" id="kSp"></div><svg id="svDonut" viewBox="0 0 100 56"></svg><div class="s">● スマホ ● PC・タブレット</div></div>' +
     '</div>' +
     '<div class="cols2">' +
       '<div><h3>過去30日の閲覧数</h3><div class="chart"><svg id="sv30"></svg></div></div>' +
@@ -303,7 +303,16 @@ h3{font-size:15px;margin:0 0 8px}
       return;
     }
     box.innerHTML = STATS_HTML;
-    var mo = d.month, daily = d.daily || [];
+    // 2026-12-01：閲覧数・訪問者数・スマホから見た人は「先月1日〜今日の累計」（GASの cum）。古いデータのときは今月分
+    var C = d.cum || null;
+    var cFrom = C && C.from ? (Number(C.from.slice(5, 7)) + '/' + Number(C.from.slice(8, 10))) : '';
+    var mo = C ? C : d.month, daily = d.daily || [];
+    if(C){
+      document.getElementById('tMonth').textContent = '閲覧数（' + cFrom + '〜の累計）';
+      document.getElementById('tVis').textContent = '訪問者数（' + cFrom + '〜の累計）';
+      document.getElementById('tSp').textContent = 'スマホから見た人（' + cFrom + '〜の累計）';
+      document.getElementById('kMonthS').textContent = cFrom + 'からの積み上げ';
+    }
     document.getElementById('kToday').textContent = fmt(d.today);
     document.getElementById('kMonth').textContent = fmt(mo.pv);
     document.getElementById('kVis').innerHTML = fmt(mo.users) + '<small>人</small>';
@@ -314,13 +323,21 @@ h3{font-size:15px;margin:0 0 8px}
     } else {
       document.getElementById('visTxt').textContent = mo.users ? ('1人あたり ' + (mo.pv / mo.users).toFixed(1) + 'ページ') : '';
     }
-    var mob = d.mobileRate != null ? d.mobileRate : (d.devices ? d.devices.mobile : null);
+    var devSrc = C ? C : d;
+    var mob = devSrc.mobileRate != null ? devSrc.mobileRate : (devSrc.devices ? devSrc.devices.mobile : null);
     document.getElementById('kSp').innerHTML = (mob == null ? '—' : mob) + '<small>%</small>';
     svgDonut(document.getElementById('svDonut'), mob);
     var vals = daily.map(function(x){ return x.pv || 0; });
     svgBars(document.getElementById('sv7'), vals.slice(-7), { titles: daily.slice(-7).map(function(x){ return md(x.date) + '：' + x.pv + '回'; }) });
     var md2 = d.monthDaily && d.monthDaily.length ? d.monthDaily
             : (daily.length ? daily.filter(function(x){ return x.date.slice(0, 7) === daily[daily.length - 1].date.slice(0, 7); }) : []);
+    if(C){   // 累計：先月分（prevDaily）と今月分（monthDaily）をつないで積み上げる
+      var seen = {};
+      md2 = (d.prevDaily || []).concat(d.monthDaily || []).filter(function(x){
+        if(!x || !/^\d{4}-\d{2}-\d{2}$/.test(x.date) || x.date < C.from || seen[x.date]) return false;
+        seen[x.date] = 1; return true;
+      }).sort(function(a, b){ return a.date < b.date ? -1 : 1; });
+    }
     var s = 0; svgLine(document.getElementById('svCum'), md2.map(function(x){ s += (x.pv || 0); return s; }));
     svgBars(document.getElementById('sv30'), vals, { axis:true,
       labels: daily.map(function(x, k){ return (k % 5 === 0 || k === daily.length - 1) ? md(x.date) : ''; }),
