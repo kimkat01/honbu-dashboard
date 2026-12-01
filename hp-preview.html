@@ -289,7 +289,7 @@ h3{font-size:15px;margin:0 0 8px}
     '</div>' +
     '<div class="cols2">' +
       '<div><h3>過去30日の閲覧数</h3><div class="chart"><svg id="sv30"></svg></div></div>' +
-      '<div><h3>押されたボタン（今月）</h3><div class="rank" id="rank"></div></div>' +
+      '<div><h3 id="rankTitle">押されたボタン（今月）</h3><div class="rank" id="rank"></div></div>' +
     '</div>' +
     '<div class="foot">※ 閲覧数は「保護者の関心の目安」です。入園を希望する人の数そのものではありません。<br>' +
     '※ 計測は2026年11月から始めたため、それより前の数字はありません。<br>' +
@@ -325,7 +325,10 @@ h3{font-size:15px;margin:0 0 8px}
     svgBars(document.getElementById('sv30'), vals, { axis:true,
       labels: daily.map(function(x, k){ return (k % 5 === 0 || k === daily.length - 1) ? md(x.date) : ''; }),
       titles: daily.map(function(x){ return md(x.date) + '：' + x.pv + '回'; }) });
-    var bs = d.buttons || [], rank = document.getElementById('rank');
+    // 2026-12-01：押されたボタンは「先月1日から今日までの累計」（GASの buttonsCum）。古いデータのときは今月分（buttons）
+    var cumFrom = d.buttonsCumFrom ? (Number(d.buttonsCumFrom.slice(5, 7)) + '/' + Number(d.buttonsCumFrom.slice(8, 10))) : '';
+    document.getElementById('rankTitle').textContent = '押されたボタン（' + (d.buttonsCum ? (cumFrom ? cumFrom + '〜今日の累計' : '先月からの累計') : '今月') + '）';
+    var bs = d.buttonsCum || d.buttons || [], rank = document.getElementById('rank');
     if(!bs.length){ rank.style.display = 'block'; rank.innerHTML = '<div class="msg" style="padding:8px 0;text-align:left">' + (d.clickReady === false ? 'ボタンの計測は準備中です。' : 'まだ記録がありません。') + '</div>'; return; }
     var mx = Math.max.apply(null, bs.map(function(b){ return b.count; }));
     rank.innerHTML = bs.map(function(b){
