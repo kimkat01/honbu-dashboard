@@ -7,7 +7,7 @@
 <!--
   採用申請 確認表（2026-11-25 新規）
   ・理事長・本部が、園長から出た採用申請（①採用前申請・②応募者決裁）を1件ずつ A4・1枚の書類の形で確認するページ
-  ・データは「採用申請システム」のGAS（listStage1 / listStage2 / init）から読む。採用前申請の本部の判断（判定・コメント・確認者）だけは replyStage1 で書き込む（2026-11-30）
+  ・データは「採用申請システム」のGAS（listStage1 / listStage2 / init）から読む。採用前申請の本部の判断（判定・コメント・確認者）だけは updateStage1Status で書き込む（2026-12-02）
   ・可否（可決・相談）の入力は、これまでどおりスプレッドシートのステータス列で行う（右上のボタンから開ける）
   ・本部ダッシュボードにログインしているときだけ開ける（通行証 honbu_token を確認）
   ・常勤換算＝週の所定労働時間÷40時間。保育士資格があり保育業務に専従している在職職員の合計（職員マスタ）
@@ -382,7 +382,7 @@
     flush();
     return `<table class="c2">${h}${extra||''}</table>`;
   }
-  /* 4. 本部の判断（園長への返信）2026-11-30：判定・コメント・確認者を入れて「園長に返信」。採用申請システムの replyStage1 で書き込む */
+  /* 4. 本部の判断（園長への返信）2026-11-30：判定・コメント・確認者を入れて「園長に返信」。採用申請システムの updateStage1Status で書き込む */
   const REPLY_ST=['可決','相談'];   // 判定は2つだけ（2026-11-30）。確認者は理事長で固定、コメントは任意
   function replyHtml(r){
     const st=stText(r['ステータス']), done=/可決|相談|不採用|採用決定|承認|却下/.test(st);
@@ -403,7 +403,7 @@
       if(!st){ msg.style.color='#b02a2a'; msg.textContent='判定を選んでください'; return; }
       if(!confirm(`${r['施設名']||''}の園長に「${st}」で返信します。よろしいですか？`)) return;
       btn.disabled=true; msg.style.color='#333'; msg.textContent='送信しています…';
-      fetch(GAS,{method:'POST',body:JSON.stringify({action:'replyStage1',data:{id:r['申請ID'],status:st,comment:cmt,checker:who}}),redirect:'follow'})
+      fetch(GAS,{method:'POST',body:JSON.stringify({action:'updateStage1Status',data:{id:r['申請ID'],status:st,comment:cmt,approver:who}})   /* 採用申請システムのGASにもともとある「updateStage1Status」を使う（2026-12-02） */,redirect:'follow'})
         .then(x=>x.text()).then(t=>{ let j; try{ j=JSON.parse(t); }catch(e){ throw new Error('応答を読めません'); }
           if(!j||j.result!=='success') throw new Error(j&&j.message||'書き込めませんでした');
           const row=j.data&&j.data.row||{}; Object.assign(r,{'ステータス':st,'本部コメント':cmt,'本部確認者':who,'本部確認日時':row['本部確認日時']||new Date().toLocaleString('ja-JP')});
