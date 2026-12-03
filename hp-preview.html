@@ -13,6 +13,8 @@
   ・保存版の置き場所（2026-11-17〜、手動で追加）：hp-archive/園コード/日付_pc.jpg と 日付_sp.jpg（例：hp-archive/S13/2026-12-01_pc.jpg）
     → GitHubにファイルを置くだけで、プルダウンに自動で出る（一覧はGitHubのAPIで読む）
   ・園の正式名・園キーは staff-dashboard/gardens.js（GARDEN_MASTER）から取る
+  ・法人HP（2026-12-03 追加）：H01＝学校法人柴学園、H02＝社会福祉法人雄雅会のトップページ。gardens.js には無いので下の CORP_SITES で定義し、左メニューの先頭に出す
+    保存版は園と同じく hp-archive/H01/・hp-archive/H02/ に置く。閲覧数・押されたボタンは GAS に H01・H02 を渡して読む
   ・閲覧数はポータルサイトと同じGAS（HP_STATS_URL）から読む
   ・HPを更新したら、新しい日付で pc・sp の2枚を hp-archive/園コード/ に追加する（古い画像は消さずに残す）
   ・本部ダッシュボードにログインしたブラウザ（7日以内）だけで開ける
@@ -175,11 +177,17 @@ h3{font-size:15px;margin:0 0 8px}
     Y02:{ short:'守谷しおどめ',   url:'https://www.yugakai.org/shinmoriyashiodome' },
     Y03:{ short:'なかよし',       url:'https://www.yugakai.org/shiodome-nakayoshi' }
   };
+  // ★ 法人HP（2026-12-03）：gardens.js に無いのでここで定義。左メニューの先頭「法人HP」に出す
+  var CORP_SITES = [
+    { code:'H01', key:'shibagakuen_hp', full:'学校法人柴学園（法人HP）',   short:'柴学園', url:'https://www.gakuhou-shibagakuen.com/', corp:'法人HP' },
+    { code:'H02', key:'yugakai_hp',     full:'社会福祉法人雄雅会（法人HP）', short:'雄雅会', url:'https://www.yugakai.org/',            corp:'法人HP' }
+  ];
   var MASTER = (typeof GARDEN_MASTER !== 'undefined') ? GARDEN_MASTER : [];
   var GARDENS = MASTER.filter(function(g){ return SITES[g.code]; }).map(function(g){
     return { code:g.code, key:g.key, full:g.name, short:SITES[g.code].short, url:SITES[g.code].url,
              corp: /^Y/.test(g.code) ? '社会福祉法人雄雅会' : '学校法人柴学園' };
   });
+  if(GARDENS.length) GARDENS = CORP_SITES.concat(GARDENS);
 
   function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
   function fmt(n){ return (n == null || isNaN(n)) ? '—' : Number(n).toLocaleString('ja-JP'); }
@@ -299,7 +307,9 @@ h3{font-size:15px;margin:0 0 8px}
     var box = document.getElementById('stats');
     document.getElementById('upd').textContent = (d && d.updated) ? ('最終更新：' + d.updated) : '';
     if(!d || d.ok === false || !d.month){
-      box.innerHTML = '<div class="msg">' + esc((d && d.message) || 'この園の閲覧数は準備中です。') + '</div>';
+      var msg = (d && d.message) || 'この園の閲覧数は準備中です。';
+      if(/^H/.test(g.code) && !(d && d.retry)) msg = '法人HP（' + g.short + '）の閲覧数・押されたボタンは準備中です（閲覧数のGASに ' + g.code + ' の集計を追加すると表示されます）。';
+      box.innerHTML = '<div class="msg">' + esc(msg) + '</div>';
       return;
     }
     box.innerHTML = STATS_HTML;
@@ -365,7 +375,7 @@ h3{font-size:15px;margin:0 0 8px}
     side.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', +b.dataset.i === i); });
     document.title = g.full + '｜各園HP';
     document.getElementById('gName').textContent = g.full;
-    document.getElementById('gCorp').textContent = g.corp + '　' + g.code;
+    document.getElementById('gCorp').textContent = (g.corp === '法人HP' ? 'トップページ' : g.corp) + '　' + g.code;
     document.getElementById('pcUrl').textContent = g.url;
     document.getElementById('openHp').href = encodeURI(g.url);
     document.getElementById('pcFrame').src = encodeURI(g.url);
@@ -440,7 +450,7 @@ h3{font-size:15px;margin:0 0 8px}
   var start = 0;
   if(q){
     var hit = (typeof findGarden === 'function') ? findGarden(q) : null;
-    var code = hit ? hit.code : q.toUpperCase();
+    var code = /^H\d\d$/i.test(q) ? q.toUpperCase() : (hit ? hit.code : q.toUpperCase());
     GARDENS.forEach(function(g, k){ if(g.code === code) start = k; });
   }
   show(start, false);

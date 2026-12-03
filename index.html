@@ -171,8 +171,6 @@
             color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; box-shadow: var(--shadow); transition: background .15s, transform .15s; }
   .gn-btn:hover { background: var(--panel-hover); transform: translateX(2px); }
   .gn-btn::after { content: "›"; float: right; color: var(--muted); }
-  .gn-btn.gn-corp { border-left: 3px solid var(--accent); }
-  .gn-btn.gn-corp::after { content: "↗"; }
   @media (max-width: 860px) { #layout { flex-direction: column; } .garden-nav { width: auto; position: static; padding: 16px 22px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .gn-title, .gn-sub, .gn-grp { grid-column: 1 / -1; } }
   main.hidden { display: none; }
@@ -703,10 +701,10 @@
 <div id="layout">
 <aside class="garden-nav" aria-label="各園HP">
   <div class="gn-title">各園HP</div>
-  <!-- 法人HP（2026-12-03）：柴学園・雄雅会のトップページを別タブで直接開く（園ページと違い hp-preview は使わない） -->
+  <!-- 法人HP（2026-12-03）：園と同じく hp-preview.html（PC版・スマホ版・閲覧数）で開く。H01＝柴学園、H02＝雄雅会 -->
   <div class="gn-grp">法人HP</div>
-  <a class="gn-btn gn-corp" href="https://www.gakuhou-shibagakuen.com/" target="_blank" rel="noopener" title="学校法人柴学園のホームページ">柴学園</a>
-  <a class="gn-btn gn-corp" href="https://www.yugakai.org/" target="_blank" rel="noopener" title="社会福祉法人雄雅会のホームページ">雄雅会</a>
+  <a class="gn-btn" href="hp-preview.html?garden=H01" target="_blank" rel="noopener">柴学園</a>
+  <a class="gn-btn" href="hp-preview.html?garden=H02" target="_blank" rel="noopener">雄雅会</a>
   <div class="gn-grp">学校法人柴学園</div>
   <a class="gn-btn" href="hp-preview.html?garden=S01" target="_blank" rel="noopener">しおどめの森</a>
   <a class="gn-btn" href="hp-preview.html?garden=S02" target="_blank" rel="noopener">八潮駅北</a>
