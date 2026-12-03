@@ -14,7 +14,7 @@
     → GitHubにファイルを置くだけで、プルダウンに自動で出る（一覧はGitHubのAPIで読む）
   ・園の正式名・園キーは staff-dashboard/gardens.js（GARDEN_MASTER）から取る
   ・法人HP（2026-12-03 追加）：H01＝学校法人柴学園、H02＝社会福祉法人雄雅会のトップページ。gardens.js には無いので下の CORP_SITES で定義し、左メニューの一番下に出す
-    保存版は園と同じく hp-archive/H01/・hp-archive/H02/ に置く。閲覧数・押されたボタンは GAS に H01・H02 を渡して読む
+    保存版は園と同じく hp-archive/H01/・hp-archive/H02/ に置く。閲覧数・押されたボタンは GAS に園キー hojin_shiba・hojin_yugakai を渡して読む（集計はトップページ分）
   ・閲覧数はポータルサイトと同じGAS（HP_STATS_URL）から読む
   ・HPを更新したら、新しい日付で pc・sp の2枚を hp-archive/園コード/ に追加する（古い画像は消さずに残す）
   ・本部ダッシュボードにログインしたブラウザ（7日以内）だけで開ける
@@ -179,8 +179,9 @@ h3{font-size:15px;margin:0 0 8px}
   };
   // ★ 法人HP（2026-12-03）：gardens.js に無いのでここで定義。左メニューの一番下「法人HP」に出す
   var CORP_SITES = [
-    { code:'H01', key:'shibagakuen_hp', full:'学校法人柴学園（法人HP）',   short:'柴学園', url:'https://www.gakuhou-shibagakuen.com/', corp:'法人HP' },
-    { code:'H02', key:'yugakai_hp',     full:'社会福祉法人雄雅会（法人HP）', short:'雄雅会', url:'https://www.yugakai.org/',            corp:'法人HP' }
+    // key・statsName は スプレッドシート「HP閲覧数（GA4集計）」の 設定_園一覧（「法人」の行）の園キー・施設名と同じにする
+    { code:'H01', key:'hojin_shiba',   statsName:'学校法人柴学園',   full:'学校法人柴学園（法人HP）',   short:'柴学園', url:'https://www.gakuhou-shibagakuen.com/', corp:'法人HP' },
+    { code:'H02', key:'hojin_yugakai', statsName:'社会福祉法人雄雅会', full:'社会福祉法人雄雅会（法人HP）', short:'雄雅会', url:'https://www.yugakai.org/',            corp:'法人HP' }
   ];
   var MASTER = (typeof GARDEN_MASTER !== 'undefined') ? GARDEN_MASTER : [];
   var GARDENS = MASTER.filter(function(g){ return SITES[g.code]; }).map(function(g){
@@ -283,7 +284,7 @@ h3{font-size:15px;margin:0 0 8px}
   var cache = {}, cur = -1;
   function loadStats(g){
     if(cache[g.code]) return Promise.resolve(cache[g.code]);
-    return fetch(HP_STATS_URL + '?action=hpStats&garden=' + encodeURIComponent(g.key) + '&code=' + encodeURIComponent(g.code) + '&name=' + encodeURIComponent(g.full))
+    return fetch(HP_STATS_URL + '?action=hpStats&garden=' + encodeURIComponent(g.key) + '&code=' + encodeURIComponent(g.code) + '&name=' + encodeURIComponent(g.statsName || g.full))
       .then(function(r){ return r.json(); })
       .then(function(j){ if(!j) throw new Error('empty'); cache[g.code] = j; return j; })
       .catch(function(){ return { ok:false, message:'閲覧数を読み込めませんでした。時間をおいて開き直してください。', retry:true }; });
@@ -308,7 +309,6 @@ h3{font-size:15px;margin:0 0 8px}
     document.getElementById('upd').textContent = (d && d.updated) ? ('最終更新：' + d.updated) : '';
     if(!d || d.ok === false || !d.month){
       var msg = (d && d.message) || 'この園の閲覧数は準備中です。';
-      if(/^H/.test(g.code) && !(d && d.retry)) msg = '法人HP（' + g.short + '）の閲覧数・押されたボタンは準備中です（閲覧数のGASに ' + g.code + ' の集計を追加すると表示されます）。';
       box.innerHTML = '<div class="msg">' + esc(msg) + '</div>';
       return;
     }
