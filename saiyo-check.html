@@ -395,7 +395,7 @@
     return `<div class="reply${sent?' sent':''}" id="reply">
         <div class="rside"><div class="rleft"><div>判定</div>${REPLY_ST.map(x=>`<label class="op"><input type="radio" name="rp-st" value="${x}"${cur.indexOf(x)===0?' checked':''}${lk}>${x}</label>`).join('')}<div class="rwho">確認者：理事長</div></div>
         <textarea id="rp-cmt" rows="5" placeholder="園長へのコメント（なくても送れます。園長の「これまでの申請」に表示されます）"${sent?' readonly':''}>${esc(r['本部コメント']||'')}</textarea></div>
-        <div class="rrow" style="margin:6px 0 0"><button type="button" class="send" id="rp-send"${sent?' hidden':''}>園長に返信する</button>${sent?'<button type="button" class="redo" id="rp-redo">返信を直す</button>':''}<span class="msg" id="rp-msg"></span></div>
+        <div class="rrow" style="margin:6px 0 0"><button type="button" class="send" id="rp-send"${sent?' hidden':''}>園長に返信する</button><span class="msg" id="rp-msg"></span></div>
         ${sent}
       </div>`;
   }
