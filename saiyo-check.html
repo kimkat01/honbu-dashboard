@@ -129,6 +129,9 @@
   .reply input.who{font:inherit;font-size:14px;padding:4px 8px;border:1px solid #000;border-radius:4px;width:11em}
   .reply .send{background:#1f6feb;color:#fff;border:none;border-radius:8px;padding:9px 22px;font-weight:800;font-size:15px;cursor:pointer}
   .reply .send:disabled{opacity:.5;cursor:default}
+  .reply.sent textarea{background:#f6f7f9;color:#222}
+  .reply .redo{background:#fff;color:#555;border:1px solid #999;border-radius:6px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer}
+  @media print{ .reply .redo{display:none!important} }
   .reply .msg{font-size:13px;font-weight:700}
   .reply .done{background:#f1faf4;border:1px solid #17784a;color:#17784a;border-radius:6px;padding:6px 10px;font-weight:700;margin-top:6px;white-space:pre-wrap}
   .printonly{display:none}
@@ -388,15 +391,19 @@
     const st=stText(r['ステータス']), done=/可決|相談|不採用|採用決定|承認|却下/.test(st);
     const cur=done?st:'';
     const sent=done||has(r['本部コメント'])?`<div class="done">返信済み：${esc(st)}${has(r['本部確認者'])?'　確認者：'+esc(r['本部確認者']):''}${has(r['本部確認日時'])?'　'+esc(r['本部確認日時']):''}</div>`:'';
-    return `<div class="reply" id="reply">
-        <div class="rside"><div class="rleft"><div>判定</div>${REPLY_ST.map(x=>`<label class="op"><input type="radio" name="rp-st" value="${x}"${cur.indexOf(x)===0?' checked':''}>${x}</label>`).join('')}<div class="rwho">確認者：理事長</div></div>
-        <textarea id="rp-cmt" rows="5" placeholder="園長へのコメント（なくても送れます。園長の「これまでの申請」に表示されます）">${esc(r['本部コメント']||'')}</textarea></div>
-        <div class="rrow" style="margin:6px 0 0"><button type="button" class="send" id="rp-send">${sent?'内容を直して返信し直す':'園長に返信する'}</button><span class="msg" id="rp-msg"></span></div>
+    const lk=sent?' disabled':'';   // 返信したあとは、入力欄を閉じて「返信済み」として見せる（2026-12-07 理事長の違和感から）
+    return `<div class="reply${sent?' sent':''}" id="reply">
+        <div class="rside"><div class="rleft"><div>判定</div>${REPLY_ST.map(x=>`<label class="op"><input type="radio" name="rp-st" value="${x}"${cur.indexOf(x)===0?' checked':''}${lk}>${x}</label>`).join('')}<div class="rwho">確認者：理事長</div></div>
+        <textarea id="rp-cmt" rows="5" placeholder="園長へのコメント（なくても送れます。園長の「これまでの申請」に表示されます）"${sent?' readonly':''}>${esc(r['本部コメント']||'')}</textarea></div>
+        <div class="rrow" style="margin:6px 0 0"><button type="button" class="send" id="rp-send"${sent?' hidden':''}>園長に返信する</button>${sent?'<button type="button" class="redo" id="rp-redo">返信を直す</button>':''}<span class="msg" id="rp-msg"></span></div>
         ${sent}
       </div>`;
   }
   function wireReply(r){
     const btn=$('rp-send'); if(!btn) return;
+    const redo=$('rp-redo'); if(redo) redo.onclick=()=>{   // 「返信を直す」：入力欄を開いて、もう一度送れるようにする
+      document.querySelectorAll('input[name=rp-st]').forEach(x=>x.disabled=false); $('rp-cmt').readOnly=false; $('reply').classList.remove('sent');
+      btn.hidden=false; redo.hidden=true; $('rp-msg').textContent='直したら「園長に返信する」を押してください'; $('rp-cmt').focus(); };
     { const ta=$('rp-cmt'); const grow=()=>{ ta.style.height='auto'; ta.style.height=Math.max(130,ta.scrollHeight+2)+'px'; }; ta.addEventListener('input',grow); grow(); }   // ⑥ 書くと広がる
     btn.onclick=()=>{
       const st=(document.querySelector('input[name=rp-st]:checked')||{}).value, cmt=$('rp-cmt').value.trim(), who='理事長', msg=$('rp-msg');
