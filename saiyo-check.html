@@ -377,7 +377,7 @@
   /* 2列で並べる表（2026-11-30 縦に長いので詰める）。[見出し,中身,横いっぱい?] */
   function grid2(items,extra,cls){
     const v=items.filter(x=>has(x[1])); let h='', buf=[];
-    const flush=()=>{ if(!buf.length) return; h+='<tr>'+buf.map(x=>`<th>${x[0]}</th><td class="${cls||''}">${esc(x[1])}</td>`).join('')+(buf.length===1?'<th></th><td></td>':'')+'</tr>'; buf=[]; };
+    const flush=()=>{ if(!buf.length) return; h+='<tr>'+buf.map(x=>`<th>${x[0]}</th><td class="${cls||''}">${esc(x[1])}</td>`).join('')+'</tr>'; if(buf.length===1) h=h.replace(/<td class="([^"]*)">((?:(?!<td)[\s\S])*)<\/td><\/tr>$/,'<td colspan="3" class="$1">$2</td></tr>'); buf=[]; };
     v.forEach(x=>{ if(x[2]){ flush(); h+=`<tr><th>${x[0]}</th><td colspan="3" class="${cls||''}">${esc(x[1])}</td></tr>`; } else { buf.push(x); if(buf.length===2) flush(); } });
     flush();
     return `<table class="c2">${h}${extra||''}</table>`;
@@ -564,7 +564,12 @@
     const jk=jinken(r['施設コード'],annual);
     let h_html='';
     if(h.skipped){
-      h_html=`<div class="expl">保育士以外の採用のため、配置基準の確認は省略されています。</div>`;
+      // 保育士以外（栄養士・調理など）でも、常勤換算と月次収支レポートのカードは出す（2026-12-07 全園ふれあいしおどめと同じ形に）
+      h_html=`<div class="expl">保育士以外の採用のため、年齢別の必要人数の計算は省略しています。</div>
+        <table class="c2 rt2"><tr><th id="now-fte-th">現状の常勤換算<br><small>（職員マスタ）</small></th><td id="now-fte" colspan="3">確認中…</td></tr>
+          <tr id="fte-note-row" hidden><th>常勤換算の内訳</th><td id="fte-note" colspan="3"></td></tr></table>
+      <div class="kpi4-cap" id="kpi4-cap"></div><div class="kpi4-cap" id="kpi4-emp" hidden></div>
+      <div class="kpi4" id="kpi4"><div class="expl">月次収支レポートを読み込んでいます…</div></div>`;
     }else{
       // ① 年齢を横に並べ、右の表は下に2列で（2026-11-30 天地を詰める）
       const plusR=(()=>{ try{ const c=r['計算データ']?JSON.parse(r['計算データ']):null; return c&&c.plusReason||''; }catch(e){ return ''; } })();
