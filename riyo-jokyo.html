@@ -292,13 +292,25 @@ td.tot{font-weight:700}
   function isHonbu(garden, id, role){ return role === '本部' || garden === '本部' || /^9\d{3}$/.test(String(id)); }
   function isExcluded(garden){ var g = squash(garden); return EXCLUDE_GARDENS.some(function(x){ return squash(x) === g; }); }
   function isManager(role){ return MANAGER_ROLES.indexOf(role) >= 0; }
+  /* 園名を園マスタの正式名にそろえる（「つくば」「しおどめ保育園 つくば」などの書き方の違いで、同じ園が2列にならないように） */
+  function canonGarden(garden){
+    var s = String(garden == null ? '' : garden).trim();
+    if(!s) return s;
+    var m = window.GARDEN_MASTER || [];
+    if(typeof window.findGarden === 'function'){ var f = window.findGarden(s); if(f) return f.name; }
+    var q = squash(s);
+    for(var i = 0; i < m.length; i++){ if(squash(shortName(m[i].name)) === q) return m[i].name; }
+    return s;
+  }
+  /* テスト用の記録（名前が「テスト」で名簿にいない人）は数えない */
+  function isTestEvent(name, pk, roleOf){ return /テスト/.test(String(name || '')) && !(pk in roleOf); }
 
   function build(data){
     NOW = new Date(data.now || Date.now());
     var roleOf = {};
     PEOPLE = [];
     (data.roster || []).forEach(function(r){
-      var garden = r[0], id = String(r[1]), name = r[2], role = r[3] || '職員';
+      var garden = canonGarden(r[0]), id = String(r[1]), name = r[2], role = r[3] || '職員';
       if(isHonbu(garden, id, role)) return;
       if(isExcluded(garden)) return;
       var pk = garden + '|' + id;
@@ -307,9 +319,10 @@ td.tot{font-weight:700}
     });
     EVENTS = [];
     (data.events || []).forEach(function(r){
-      var garden = r[2], id = String(r[3]);
+      var garden = canonGarden(r[2]), id = String(r[3]);
       var pk = garden + '|' + id;
       var role = roleOf[pk] || r[5] || (r[1] === '園長' ? '園長' : '職員');
+      if(isTestEvent(r[4], pk, roleOf)) return;   // テスト用の記録は数えない
       if(isHonbu(garden, id, role)) return;
       if(isExcluded(garden)) return;
       if(new Date(r[0]) < START_DATE) return;   // 記録開始より前（テスト分など）は数えない
