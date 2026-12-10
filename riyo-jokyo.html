@@ -284,6 +284,21 @@ if(PORTAL) document.documentElement.classList.add('portal');
     '職員': ['ホーム','シフト管理','有給チェッカー','お知らせ','規約・マニュアル','ドメボット','ユウガボット','メンタルヘルスサポート','ご意見箱','災害報告','コーポレートブック'],
     '園長': ['ホーム','しおどめチャット','伝達くん','有給チェッカー','規約・マニュアル','園長ガイドライン','コーポレートブック','月次収支レポート','決裁申請','採用申請','文字起こし','災害報告']
   };
+  /* 2026-12-10：しおどめポータルサイトのポップアップ（?portal=1）で出すツールと並び順。
+     表の見出しは「ANSHIN KUN」（職員）・「ポータルサイト」（園長）。ここに無いツールは表にも閲覧回数にも数えない。
+     記録上の名前が少し違っても拾えるよう、[表示名, 記録名の目印（正規表現）] で書く */
+  var PORTAL_TOOLS = {
+    '職員': [['ホーム',/^ホーム$/], ['シフト管理',/シフト管理/], ['有給チェッカー',/有[給休]チェッカー/], ['規約・マニュアル',/規約/],
+             ['ドメボット',/ドメボット|ユウガボット/], ['自己申告',/自己申告/], ['となりの保健室',/となりの保/]],
+    '園長': [['ホーム',/^ホーム$/], ['有給チェッカー',/有[給休]チェッカー/], ['シフト集計',/シフト集計/], ['規約・マニュアル',/規約/],
+             ['月次収支レポート',/月次収支|経営情報/], ['決裁申請',/決[裁済]申請/], ['採用申請',/採用/], ['文字起こし',/文字起こし|VoiceMinutes/i]]
+  };
+  var PORTAL_DASH_LABEL = { '職員':'ANSHIN KUN', '園長':'ポータルサイト' };
+  function portalTool(dash, tool){
+    var list = PORTAL_TOOLS[dash] || [], t = String(tool || '');
+    for(var i = 0; i < list.length; i++){ if(list[i][1].test(t)) return list[i][0]; }
+    return null;
+  }
   /* 2026-10-23：ツール名を変えたときの読み替え（昔の名前で残っている記録を新しい名前にまとめる） */
   var TOOL_ALIAS = { 'News & Topics':'お知らせ', '危機管理対応状況':'災害報告', '採用計画申請書':'採用申請' };  // 旧名の記録も新名でまとめる
   /* 2026-11-16：表示しないツール（表・明細・プルダウンすべてから外す。過去の記録はスプレッドシートに残る）。
@@ -356,7 +371,9 @@ if(PORTAL) document.documentElement.classList.add('portal');
       if(isExcluded(garden)) return;
       if(new Date(r[0]) < START_DATE) return;   // 記録開始より前（テスト分など）は数えない
       if(isExcludedTool(r[1], (TOOL_ALIAS[r[6]] || r[6]))) return;   // 表示しないツール
-      EVENTS.push({ t:new Date(r[0]), dash:r[1], garden:garden, id:id, name:r[4], role:role, tool:(TOOL_ALIAS[r[6]] || r[6]), act:(r[7] === '投稿' ? '投稿' : '閲覧'), pk:pk });
+      var toolName = (TOOL_ALIAS[r[6]] || r[6]);
+      if(PORTAL){ toolName = portalTool(r[1], toolName); if(!toolName) return; }   // ポータル用は決めたツールだけ
+      EVENTS.push({ t:new Date(r[0]), dash:r[1], garden:garden, id:id, name:r[4], role:role, tool:toolName, act:(r[7] === '投稿' ? '投稿' : '閲覧'), pk:pk });
     });
     EVENTS.sort(function(a, b){ return b.t - a.t; });
 
@@ -376,6 +393,7 @@ if(PORTAL) document.documentElement.classList.add('portal');
       var list = TOOL_ORDER[d].filter(function(t){ return (t !== 'ドメボット' && t !== 'ユウガボット') || have[t]; });
       Object.keys(have).forEach(function(t){ if(list.indexOf(t) < 0) list.push(t); });
       TOOLS[d] = list;
+      if(PORTAL) TOOLS[d] = PORTAL_TOOLS[d].map(function(x){ return x[0]; });   // ポータル用は決めた並びで固定
     });
 
     var gv = state.garden;
@@ -446,7 +464,7 @@ if(PORTAL) document.documentElement.classList.add('portal');
     var groups = state.dash ? [state.dash] : ['職員','園長'];
     var h = '<thead><tr><th></th>' + GARDENS.map(function(g){ return '<th title="' + esc(g) + '">' + esc(shortName(g)) + '</th>'; }).join('') + '<th>合計</th></tr></thead><tbody>';
     groups.forEach(function(g){
-      h += '<tr class="grp"><th colspan="' + (GARDENS.length + 2) + '"><span>' + g + 'ダッシュボード</span></th></tr>';
+      h += '<tr class="grp"><th colspan="' + (GARDENS.length + 2) + '"><span>' + (PORTAL ? PORTAL_DASH_LABEL[g] : g + 'ダッシュボード') + '</span></th></tr>';
       TOOLS[g].forEach(function(t){
         var sum = 0, psum = 0;
         h += '<tr><th>' + esc(t) + '</th>';
