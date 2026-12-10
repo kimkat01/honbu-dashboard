@@ -156,9 +156,23 @@ td.tot{font-weight:700}
 .gate input{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:42px}
 .gate .go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;min-height:44px}
 .gate .msg{color:var(--err);font-size:14px;min-height:1.4em}
+/* 2026-12-10：しおどめポータルサイトのポップアップ用（?portal=1）。期間・閲覧回数・園×ツール表だけを出す */
+html.portal .filters .field:not(:first-child),html.portal .filters .reset{display:none}
+html.portal .stats .stat:not(:first-child){display:none}
+html.portal .stats{grid-template-columns:minmax(0,260px)}
+html.portal .grid2{grid-template-columns:minmax(0,1fr)}
+html.portal .grid2 > .panel:nth-child(2){display:none}
+html.portal .log-panel,html.portal .mx-hint{display:none}
+html.portal #logout{display:none}
+html.portal .matrix td.cell{cursor:default}
 </style>
 </head>
 <body>
+<script>
+// 2026-12-10：?portal=1 で開いたとき（しおどめポータルサイトの「利用状況」ポップアップ）は簡易表示にする
+var PORTAL = /(^|[?&])portal=1(&|$)/.test(location.search);
+if(PORTAL) document.documentElement.classList.add('portal');
+</script>
 <div class="gate" id="gate" hidden>
   <form class="card" id="gateForm" autocomplete="on">
     <h2>利用状況</h2>
@@ -210,7 +224,7 @@ td.tot{font-weight:700}
   <div class="grid2">
     <section class="panel">
       <h2>園 × ツール　閲覧回数</h2>
-      <p class="hint">マスをクリックすると、その園・ツールの明細だけに絞り込みます（下の「明細」へ移動します）。もう一度クリックで解除します。園が多いときは表を横にスクロールできます（園名の行とツール名の列は固定）。</p>
+      <p class="hint mx-hint">マスをクリックすると、その園・ツールの明細だけに絞り込みます（下の「明細」へ移動します）。もう一度クリックで解除します。園が多いときは表を横にスクロールできます（園名の行とツール名の列は固定）。</p>
       <div class="legend"><span>大きい数字＝<b style="color:var(--fg)">閲覧</b>（開いた回数）</span><span><b>✎2</b>＝<b>投稿</b>（送信・申請・書き込みをした回数）</span><span>※投稿の記録は 10/21 から</span></div>
       <div class="scroll mx"><table class="matrix" id="matrix"></table></div>
     </section>
@@ -221,7 +235,7 @@ td.tot{font-weight:700}
     </section>
   </div>
 
-  <section class="panel">
+  <section class="panel log-panel">
     <div class="loghead" id="logHead">
       <div class="l"><h2>明細（閲覧・投稿）</h2><span id="chip"></span></div><span class="count" id="logCount"></span>
     </div>
@@ -491,6 +505,7 @@ td.tot{font-weight:700}
   $('fName').addEventListener('input', function(e){ set({ name: e.target.value.trim() }); });
   $('reset').addEventListener('click', function(){ state.dash = ''; buildToolSelect(); set({ days:1, dash:'', garden:'', tool:'', act:'', name:'' }); });
   function cellPick(td){
+    if(PORTAL) return;   // ポータル用は明細がないので絞り込みしない
     var k = td.getAttribute('data-k'), g = td.getAttribute('data-g');
     var same = state.tool === k && state.garden === g;
     set(same ? { tool:'', garden:'' } : { tool:k, garden:g });
