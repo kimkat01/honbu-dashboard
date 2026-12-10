@@ -163,6 +163,8 @@ html.portal .stats{grid-template-columns:minmax(0,260px)}
 html.portal .grid2{grid-template-columns:minmax(0,1fr)}
 html.portal .grid2 > .panel:nth-child(2){display:none}
 html.portal .log-panel,html.portal .mx-hint{display:none}
+/* 閲覧回数だけを出す：投稿（✎）の数字・凡例・「投稿 ○回」の添え書きも出さない */
+html.portal .matrix .pc,html.portal .legend,html.portal #sViewsSub{display:none}
 html.portal #logout{display:none}
 html.portal .matrix td.cell{cursor:default}
 </style>
