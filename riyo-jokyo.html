@@ -175,6 +175,9 @@ html.portal .wrap > .filters{flex:0 0 auto;display:flex;align-items:center}
 html.portal .wrap > .stats{flex:0 0 260px;display:block}
 html.portal .wrap > .stats .stat{height:100%;justify-content:center}
 @media (max-width:560px){html.portal .wrap > .filters,html.portal .wrap > .stats{flex:1 1 100%}}
+/* 2026-12-10：ポップアップ（明るい画面）の地色を10％濃く（#f4f6fb → #dcdde2 相当。青みを残して #dbdfe9） */
+html.portal:not([data-theme="dark"]){--bg:#dbdfe9}
+html.portal:not([data-theme="dark"]) body{background:var(--bg)}
 html.portal #logout{display:none}
 html.portal .matrix td.cell{cursor:default}
 </style>
