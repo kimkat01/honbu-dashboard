@@ -424,7 +424,24 @@
   :root[data-theme="light"] .card .cam-select { background-color: #eef1f7; border-color: #d3d8e6; }
   .card .cam-select:hover { background-color: rgba(77, 124, 240, 0.25); }
   .card .cam-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .card .cam-select option { color: #000; background: #fff; font-weight: 400; }
+  .card .cam-select option,
+  .card .cam-select optgroup { color: #000; background: #fff; font-weight: 400; }
+  /* カメラのソフトを起動したときの案内（画面下に出る） */
+  .cam-guide {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    width: min(520px, calc(100vw - 32px)); box-sizing: border-box;
+    padding: 16px 48px 16px 20px; border-radius: 12px;
+    background: #fff; color: #000; border: 2px solid var(--accent);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    font-size: 15px; line-height: 1.7; z-index: 9000;
+  }
+  .cam-guide[hidden] { display: none; }
+  .cam-guide b { display: block; font-size: 16px; }
+  .cam-guide small { display: block; margin-top: 6px; font-size: 13px; color: #444; }
+  .cam-guide button {
+    position: absolute; top: 8px; right: 8px; width: 32px; height: 32px;
+    border: 0; background: none; color: #000; font-size: 20px; cursor: pointer;
+  }
 
   /* 職員ダッシュボードカード（2026-10-22）：下段に「園」プルダウン（選ぶとスマホ枠で開く）（全幅・園名を省略しない） */
   /* 2026-11-01：カード名を1行に収める（2行になるとプルダウンが下で切れていたため） */
@@ -829,21 +846,25 @@
         <div class="cam-selects">
           <select class="cam-select" data-cam="ems2" aria-label="EMS2カメラ：園を選ぶ">
             <option value="" selected>EMS2</option>
-            <option value="S01">認定こども園 しおどめの森</option>
-            <option value="S02">しおどめ保育園 八潮駅北</option>
-            <option value="S03">しおどめ保育園 京急蒲田駅前</option>
-            <option value="S04">しおどめ保育園 小規模認可</option>
-            <option value="S05">しおどめ保育園 江戸川中央</option>
-            <option value="S06">しおどめ保育園 春日部</option>
-            <option value="S07">しおどめ保育園 越谷</option>
-            <option value="S08">しおどめ保育園 八潮茜町</option>
-            <option value="S09">ふれあいしおどめ保育園（守谷）</option>
-            <option value="S10">しおどめ保育園つくば</option>
-            <option value="S12">しおどめ保育園久喜</option>
-            <option value="S13">しおどめ保育園三郷中央</option>
-            <option value="S14">ふれあいしおどめ保育園八潮</option>
-            <option value="Y01">八潮しおどめ保育園</option>
-            <option value="Y03">しおどめなかよし保育園</option>
+            <optgroup label="映像につながる園">
+              <option value="S02">しおどめ保育園 八潮駅北</option>
+              <option value="S07">しおどめ保育園 越谷</option>
+              <option value="S09">ふれあいしおどめ保育園（守谷）</option>
+              <option value="S10">しおどめ保育園つくば</option>
+              <option value="Y01">八潮しおどめ保育園</option>
+              <option value="Y03">しおどめなかよし保育園</option>
+            </optgroup>
+            <optgroup label="まだつながっていない園">
+              <option value="S01">認定こども園 しおどめの森</option>
+              <option value="S03">しおどめ保育園 京急蒲田駅前</option>
+              <option value="S04">しおどめ保育園 小規模認可</option>
+              <option value="S05">しおどめ保育園 江戸川中央</option>
+              <option value="S06">しおどめ保育園 春日部</option>
+              <option value="S08">しおどめ保育園 八潮茜町</option>
+              <option value="S12">しおどめ保育園久喜</option>
+              <option value="S13">しおどめ保育園三郷中央</option>
+              <option value="S14">ふれあいしおどめ保育園八潮</option>
+            </optgroup>
           </select>
           <select class="cam-select" data-cam="guardstation" aria-label="GuardStationカメラ：園を選ぶ">
             <option value="" selected>GuardStation</option>
@@ -1283,17 +1304,37 @@
 </script>
 <script>
 /* ===== カメラ映像プルダウン =====
-   リンクが決まったら、該当する園の "" の中にURLを入れる。
-   空欄のままの園は「準備中」と表示される。 */
+   ・EMS2 と GuardStation は、このPCに入っているソフトを起動する（「カメラ起動設定.reg」を登録したPCのみ）。
+     ソフトの中で園を選ぶ操作は必要なので、起動と同時に案内を出す。
+   ・園が新しく本部とつながったら、"" を EMS2_APP に変え、上のプルダウンでも「映像につながる園」へ移す。
+   ・空欄の園は「まだ本部とつながっていません」と表示される。 */
+const EMS2_APP = "shiodome-ems2:open";
+const GUARDSTATION_APP = "shiodome-guardstation:open";
 const CAMERA_LINKS = {
   ems2: {
-    S01: "", S02: "", S03: "", S04: "", S05: "", S06: "", S07: "",
-    S08: "", S09: "", S10: "", S12: "", S13: "", S14: "", Y01: "", Y03: ""
+    S01: "", S02: EMS2_APP, S03: "", S04: "", S05: "", S06: "", S07: EMS2_APP,
+    S08: "", S09: EMS2_APP, S10: EMS2_APP, S12: "", S13: "", S14: "", Y01: EMS2_APP, Y03: EMS2_APP
   },
-  guardstation: { Y02: "shiodome-guardstation:open" },   // 理事長PCに「GuardStation起動設定.reg」を登録済みのPCでのみ起動
+  guardstation: { Y02: GUARDSTATION_APP },
   panasonic: { S11: "" }
 };
-const CAMERA_NAMES = { ems2: "EMS2カメラ", guardstation: "GuardStationカメラ", panasonic: "Panasonicカメラ" };
+const CAMERA_NAMES = { ems2: "EMS2", guardstation: "Guard Station 3.0", panasonic: "Panasonicカメラ" };
+function showCameraGuide(app, garden) {
+  let box = document.getElementById('camGuide');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'camGuide';
+    box.className = 'cam-guide';
+    box.setAttribute('role', 'status');
+    box.innerHTML = '<b></b><span></span><small></small><button type="button" aria-label="閉じる">×</button>';
+    box.querySelector('button').addEventListener('click', function () { box.hidden = true; });
+    document.body.appendChild(box);
+  }
+  box.querySelector('b').textContent = app + ' を起動しています';
+  box.querySelector('span').textContent = '開いたら、ソフトの中で「' + garden + '」のカメラを選んでください。';
+  box.querySelector('small').textContent = '開かないときは、このPCに「カメラ起動設定.reg」が登録されていない可能性があります（Windows専用）。';
+  box.hidden = false;
+}
 document.querySelectorAll('.cam-select[data-cam]').forEach(function (sel) {
   sel.addEventListener('change', function () {
     const cam = sel.dataset.cam;
@@ -1302,14 +1343,15 @@ document.querySelectorAll('.cam-select[data-cam]').forEach(function (sel) {
     const name = sel.options[sel.selectedIndex].text;
     const url = (CAMERA_LINKS[cam] || {})[code];
     sel.selectedIndex = 0;   // 表示をボタン名に戻す
-    if (url) {
-      if (/^https?:/i.test(url)) {
-        window.open(url, '_blank', 'noopener');   // Webの画面は別タブで開く
-      } else {
-        window.location.href = url;               // PCのソフト（起動設定を登録したPCのみ）
-      }
+    if (!url) {
+      alert(cam === 'panasonic'
+        ? CAMERA_NAMES[cam] + '（' + name + '）のリンクは準備中です'
+        : name + ' のカメラは、まだ本部とつながっていません');
+    } else if (/^https?:/i.test(url)) {
+      window.open(url, '_blank', 'noopener');   // Webの画面は別タブで開く
     } else {
-      alert(CAMERA_NAMES[cam] + '（' + name + '）のリンクは準備中です');
+      showCameraGuide(CAMERA_NAMES[cam], name);
+      window.location.href = url;               // PCのソフトを起動
     }
   });
 });
