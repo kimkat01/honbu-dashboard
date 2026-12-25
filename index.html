@@ -805,7 +805,7 @@
   <section>
     <div class="grid">
 
-      <!-- カメラ映像：園を選ぶと、その園のカメラのソフトが開く（どのソフトかは自動で決まる）。設定はページ下の CAMERA_GARDENS -->
+      <!-- カメラ映像：園を選ぶと、どのソフトを開いて何を選べばよいかを案内する。設定はページ下の CAMERA_GARDENS -->
       <div class="card card-split">
         <div class="icon c-indigo">📹</div>
         <div class="title">カメラ映像</div>
@@ -1243,10 +1243,12 @@
 <script>
 /* ===== カメラ映像：園を選ぶプルダウン =====
    ・園ごとに使うカメラのソフトを app に書く（ems2／guardstation／panasonic）。
-   ・ready: true の園は「映像が見られる園」に並び、選ぶとソフトが起動する。
+   ・ready: true の園は「映像が見られる園」に並び、選ぶと案内が出る。
      園が新しく本部とつながったら、その園に ready: true を付けるだけでよい。
    ・camName：ソフトの中での園の表示名が園名と違うときに書く（起動時の案内に出る）。
-   ・起動できるのは「カメラ起動設定.bat」を実行したPC（理事長のPC）のみ。園のカメラはソフトの中で選ぶ。 */
+   ・2026-12-25：理事長のPCには何も入れない方針。園を選ぶと「デスクトップのどのアイコンを開き、何を選ぶか」を案内する。
+     ソフトの自動起動に戻すときは CAMERA_AUTO_LAUNCH を true にする（PC側に「カメラ起動設定.bat」の実行が必要）。 */
+const CAMERA_AUTO_LAUNCH = false;
 const CAMERA_APPS = {
   ems2:         { name: "EMS2",              url: "shiodome-ems2:open" },
   guardstation: { name: "Guard Station 3.0", url: "shiodome-guardstation:open" },
@@ -1282,11 +1284,10 @@ function showCameraGuide(app, garden, camName) {
     box.querySelector('button').addEventListener('click', function () { box.hidden = true; });
     document.body.appendChild(box);
   }
-  box.querySelector('b').textContent = app + ' を起動しています';
-  box.querySelector('span').textContent = camName
-    ? '開いたら、ソフトの中で「' + camName + '」を選んでください（' + garden + '）。'
-    : '開いたら、ソフトの中で「' + garden + '」のカメラを選んでください。';
-  box.querySelector('small').textContent = 'カメラのソフトは、理事長のPCからのみ開けます。';
+  box.querySelector('b').textContent = garden + ' のカメラ';
+  box.querySelector('span').textContent = (CAMERA_AUTO_LAUNCH ? app + ' を起動しています。開いたら' : 'デスクトップの「' + app + '」を開き')
+    + '、「' + (camName || garden) + '」を選んでください。';
+  box.querySelector('small').textContent = 'カメラのソフトは、理事長のPCに入っています。';
   box.hidden = false;
 }
 (function () {
@@ -1309,7 +1310,7 @@ function showCameraGuide(app, garden, camName) {
       return;
     }
     showCameraGuide(app.name, g.name, g.camName);
-    window.location.href = app.url;   // PCのソフトを起動
+    if (CAMERA_AUTO_LAUNCH) window.location.href = app.url;   // PCのソフトを起動
   });
 })();
 </script>
