@@ -392,40 +392,6 @@
   .card .sheet-btn:hover { background: rgba(77, 124, 240, 0.25); }
   .card .sheet-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* カメラ映像カード：メーカーごとのプルダウン（選ぶと園のカメラを開く） */
-  .card .cam-selects {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 132px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    z-index: 2;
-  }
-  .card .cam-select {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 100%;
-    font: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--ink);
-    background: rgba(255, 255, 255, 0.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5'%3E%3Cpath d='M0 0l4.5 5 4.5-5z' fill='%23888'/%3E%3C/svg%3E") no-repeat right 8px center;
-    border: 1px solid var(--panel-border);
-    border-radius: 999px;
-    padding: 4px 22px 4px 12px;
-    cursor: pointer;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-    transition: background-color 0.12s ease;
-  }
-  :root[data-theme="light"] .card .cam-select { background-color: #eef1f7; border-color: #d3d8e6; }
-  .card .cam-select:hover { background-color: rgba(77, 124, 240, 0.25); }
-  .card .cam-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .card .cam-select option,
-  .card .cam-select optgroup { color: #000; background: #fff; font-weight: 400; }
   /* カメラのソフトを起動したときの案内（画面下に出る） */
   .cam-guide {
     position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
@@ -839,42 +805,14 @@
   <section>
     <div class="grid">
 
-      <!-- カメラ映像：メーカーごとにプルダウンで園を選ぶ。リンク先はページ下のスクリプトの CAMERA_LINKS に設定する -->
+      <!-- カメラ映像：園を選ぶと、その園のカメラのソフトが開く（どのソフトかは自動で決まる）。設定はページ下の CAMERA_GARDENS -->
       <div class="card card-split">
         <div class="icon c-indigo">📹</div>
         <div class="title">カメラ映像</div>
-        <div class="cam-selects">
-          <select class="cam-select" data-cam="ems2" aria-label="EMS2カメラ：園を選ぶ">
-            <option value="" selected>EMS2</option>
-            <optgroup label="映像につながる園">
-              <option value="S02">しおどめ保育園 八潮駅北</option>
-              <option value="S07">しおどめ保育園 越谷</option>
-              <option value="S09">ふれあいしおどめ保育園（守谷）</option>
-              <option value="S10">しおどめ保育園つくば</option>
-              <option value="Y01">八潮しおどめ保育園</option>
-              <option value="Y03">しおどめなかよし保育園</option>
-            </optgroup>
-            <optgroup label="まだつながっていない園">
-              <option value="S01">認定こども園 しおどめの森</option>
-              <option value="S03">しおどめ保育園 京急蒲田駅前</option>
-              <option value="S04">しおどめ保育園 小規模認可</option>
-              <option value="S05">しおどめ保育園 江戸川中央</option>
-              <option value="S06">しおどめ保育園 春日部</option>
-              <option value="S08">しおどめ保育園 八潮茜町</option>
-              <option value="S12">しおどめ保育園久喜</option>
-              <option value="S13">しおどめ保育園三郷中央</option>
-              <option value="S14">ふれあいしおどめ保育園八潮</option>
-            </optgroup>
-          </select>
-          <select class="cam-select" data-cam="guardstation" aria-label="GuardStationカメラ：園を選ぶ">
-            <option value="" selected>GuardStation</option>
-            <option value="Y02">守谷しおどめ保育園</option>
-          </select>
-          <select class="cam-select" data-cam="panasonic" aria-label="Panasonicカメラ：園を選ぶ">
-            <option value="" selected>Panasonic</option>
-            <option value="S11">しおどめ保育園稲城</option>
-          </select>
-        </div>
+        <label class="sd-pick" for="camGarden">
+          <span class="sd-pick-label">園</span>
+          <select class="sd-select" id="camGarden" aria-label="カメラ映像：見る園を選ぶ"></select>
+        </label>
       </div>
 
       <!-- ドメボット視聴者：スプレッドシート「ドメボット記録」（cryk0289）。日時・園名・質問内容が自動で記録される -->
@@ -1303,22 +1241,35 @@
 })();
 </script>
 <script>
-/* ===== カメラ映像プルダウン =====
-   ・EMS2 と GuardStation は、このPCに入っているソフトを起動する（「カメラ起動設定.reg」を登録したPCのみ）。
-     ソフトの中で園を選ぶ操作は必要なので、起動と同時に案内を出す。
-   ・園が新しく本部とつながったら、"" を EMS2_APP に変え、上のプルダウンでも「映像につながる園」へ移す。
-   ・空欄の園は「まだ本部とつながっていません」と表示される。 */
-const EMS2_APP = "shiodome-ems2:open";
-const GUARDSTATION_APP = "shiodome-guardstation:open";
-const CAMERA_LINKS = {
-  ems2: {
-    S01: "", S02: EMS2_APP, S03: "", S04: "", S05: "", S06: "", S07: EMS2_APP,
-    S08: "", S09: EMS2_APP, S10: EMS2_APP, S12: "", S13: "", S14: "", Y01: EMS2_APP, Y03: EMS2_APP
-  },
-  guardstation: { Y02: GUARDSTATION_APP },
-  panasonic: { S11: "" }
+/* ===== カメラ映像：園を選ぶプルダウン =====
+   ・園ごとに使うカメラのソフトを app に書く（ems2／guardstation／panasonic）。
+   ・ready: true の園は「映像が見られる園」に並び、選ぶとソフトが起動する。
+     園が新しく本部とつながったら、その園に ready: true を付けるだけでよい。
+   ・起動できるのは「カメラ起動設定.reg」を登録したWindows PCのみ。園のカメラはソフトの中で選ぶ。 */
+const CAMERA_APPS = {
+  ems2:         { name: "EMS2",              url: "shiodome-ems2:open" },
+  guardstation: { name: "Guard Station 3.0", url: "shiodome-guardstation:open" },
+  panasonic:    { name: "Panasonicカメラ",   url: "" }   // 開き方が決まったら入れる
 };
-const CAMERA_NAMES = { ems2: "EMS2", guardstation: "Guard Station 3.0", panasonic: "Panasonicカメラ" };
+const CAMERA_GARDENS = [
+  { code: "S01", name: "認定こども園 しおどめの森",       app: "ems2" },
+  { code: "S02", name: "しおどめ保育園 八潮駅北",         app: "ems2", ready: true },
+  { code: "S03", name: "しおどめ保育園 京急蒲田駅前",     app: "ems2" },
+  { code: "S04", name: "しおどめ保育園 小規模認可",       app: "ems2" },
+  { code: "S05", name: "しおどめ保育園 江戸川中央",       app: "ems2" },
+  { code: "S06", name: "しおどめ保育園 春日部",           app: "ems2" },
+  { code: "S07", name: "しおどめ保育園 越谷",             app: "ems2", ready: true },
+  { code: "S08", name: "しおどめ保育園 八潮茜町",         app: "ems2" },
+  { code: "S09", name: "ふれあいしおどめ保育園（守谷）",  app: "ems2", ready: true },
+  { code: "S10", name: "しおどめ保育園つくば",            app: "ems2", ready: true },
+  { code: "S11", name: "しおどめ保育園稲城",              app: "panasonic" },
+  { code: "S12", name: "しおどめ保育園久喜",              app: "ems2" },
+  { code: "S13", name: "しおどめ保育園三郷中央",          app: "ems2" },
+  { code: "S14", name: "ふれあいしおどめ保育園八潮",      app: "ems2" },
+  { code: "Y01", name: "八潮しおどめ保育園",              app: "ems2", ready: true },
+  { code: "Y02", name: "守谷しおどめ保育園",              app: "guardstation", ready: true },
+  { code: "Y03", name: "しおどめなかよし保育園",          app: "ems2", ready: true }
+];
 function showCameraGuide(app, garden) {
   let box = document.getElementById('camGuide');
   if (!box) {
@@ -1335,26 +1286,29 @@ function showCameraGuide(app, garden) {
   box.querySelector('small').textContent = '開かないときは、このPCに「カメラ起動設定.reg」が登録されていない可能性があります（Windows専用）。';
   box.hidden = false;
 }
-document.querySelectorAll('.cam-select[data-cam]').forEach(function (sel) {
+(function () {
+  const sel = document.getElementById('camGarden');
+  const group = function (label, list) {
+    return '<optgroup label="' + label + '">' + list.map(function (g) {
+      return '<option value="' + g.code + '">' + g.name + '</option>';
+    }).join('') + '</optgroup>';
+  };
+  sel.innerHTML = '<option value="" selected hidden>園を選ぶ</option>'
+    + group('映像が見られる園', CAMERA_GARDENS.filter(function (g) { return g.ready; }))
+    + group('準備中の園', CAMERA_GARDENS.filter(function (g) { return !g.ready; }));
   sel.addEventListener('change', function () {
-    const cam = sel.dataset.cam;
-    const code = sel.value;
-    if (!code) return;
-    const name = sel.options[sel.selectedIndex].text;
-    const url = (CAMERA_LINKS[cam] || {})[code];
-    sel.selectedIndex = 0;   // 表示をボタン名に戻す
-    if (!url) {
-      alert(cam === 'panasonic'
-        ? CAMERA_NAMES[cam] + '（' + name + '）のリンクは準備中です'
-        : name + ' のカメラは、まだ本部とつながっていません');
-    } else if (/^https?:/i.test(url)) {
-      window.open(url, '_blank', 'noopener');   // Webの画面は別タブで開く
-    } else {
-      showCameraGuide(CAMERA_NAMES[cam], name);
-      window.location.href = url;               // PCのソフトを起動
+    const g = CAMERA_GARDENS.find(function (x) { return x.code === sel.value; });
+    sel.value = '';   // 表示を「園を選ぶ」に戻す（同じ園を続けて選べるように）
+    if (!g) return;
+    const app = CAMERA_APPS[g.app];
+    if (!g.ready || !app.url) {
+      alert(g.name + ' のカメラ映像は準備中です');
+      return;
     }
+    showCameraGuide(app.name, g.name);
+    window.location.href = app.url;   // PCのソフトを起動
   });
-});
+})();
 </script>
 <!-- ===== 園長とのチャット（2026-10）：中身は kimkat01/shiodome-knowledge の chat-widget.js（園長ダッシュボードと共通）
      「園長とのチャット」カードで開く。全園の「園 ⇔ 本部」の部屋を一覧から選ぶ。未読は赤い数字で表示 ===== -->
