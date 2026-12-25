@@ -1245,14 +1245,15 @@
    ・園ごとに使うカメラのソフトを app に書く（ems2／guardstation／panasonic）。
    ・ready: true の園は「映像が見られる園」に並び、選ぶとソフトが起動する。
      園が新しく本部とつながったら、その園に ready: true を付けるだけでよい。
-   ・起動できるのは「カメラ起動設定.reg」を登録したWindows PCのみ。園のカメラはソフトの中で選ぶ。 */
+   ・camName：ソフトの中での園の表示名が園名と違うときに書く（起動時の案内に出る）。
+   ・起動できるのは「カメラ起動設定.bat」を実行したPC（理事長のPC）のみ。園のカメラはソフトの中で選ぶ。 */
 const CAMERA_APPS = {
   ems2:         { name: "EMS2",              url: "shiodome-ems2:open" },
   guardstation: { name: "Guard Station 3.0", url: "shiodome-guardstation:open" },
   panasonic:    { name: "Panasonicカメラ",   url: "" }   // 開き方が決まったら入れる
 };
 const CAMERA_GARDENS = [
-  { code: "S01", name: "認定こども園 しおどめの森",       app: "ems2" },
+  { code: "S01", name: "認定こども園 しおどめの森",       app: "ems2", ready: true, camName: "きんだー" },
   { code: "S02", name: "しおどめ保育園 八潮駅北",         app: "ems2", ready: true },
   { code: "S03", name: "しおどめ保育園 京急蒲田駅前",     app: "ems2" },
   { code: "S04", name: "しおどめ保育園 小規模認可",       app: "ems2" },
@@ -1260,7 +1261,7 @@ const CAMERA_GARDENS = [
   { code: "S06", name: "しおどめ保育園 春日部",           app: "ems2" },
   { code: "S07", name: "しおどめ保育園 越谷",             app: "ems2", ready: true },
   { code: "S08", name: "しおどめ保育園 八潮茜町",         app: "ems2" },
-  { code: "S09", name: "ふれあいしおどめ保育園（守谷）",  app: "ems2", ready: true },
+  { code: "S09", name: "ふれあいしおどめ保育園（守谷）",  app: "ems2", ready: true, camName: "ふれあいしおどめ16" },
   { code: "S10", name: "しおどめ保育園つくば",            app: "ems2", ready: true },
   { code: "S11", name: "しおどめ保育園稲城",              app: "panasonic" },
   { code: "S12", name: "しおどめ保育園久喜",              app: "ems2" },
@@ -1270,7 +1271,7 @@ const CAMERA_GARDENS = [
   { code: "Y02", name: "守谷しおどめ保育園",              app: "guardstation", ready: true },
   { code: "Y03", name: "しおどめなかよし保育園",          app: "ems2", ready: true }
 ];
-function showCameraGuide(app, garden) {
+function showCameraGuide(app, garden, camName) {
   let box = document.getElementById('camGuide');
   if (!box) {
     box = document.createElement('div');
@@ -1282,8 +1283,10 @@ function showCameraGuide(app, garden) {
     document.body.appendChild(box);
   }
   box.querySelector('b').textContent = app + ' を起動しています';
-  box.querySelector('span').textContent = '開いたら、ソフトの中で「' + garden + '」のカメラを選んでください。';
-  box.querySelector('small').textContent = '開かないときは、このPCに「カメラ起動設定.reg」が登録されていない可能性があります（Windows専用）。';
+  box.querySelector('span').textContent = camName
+    ? '開いたら、ソフトの中で「' + camName + '」を選んでください（' + garden + '）。'
+    : '開いたら、ソフトの中で「' + garden + '」のカメラを選んでください。';
+  box.querySelector('small').textContent = 'カメラのソフトは、理事長のPCからのみ開けます。';
   box.hidden = false;
 }
 (function () {
@@ -1305,7 +1308,7 @@ function showCameraGuide(app, garden) {
       alert(g.name + ' のカメラ映像は準備中です');
       return;
     }
-    showCameraGuide(app.name, g.name);
+    showCameraGuide(app.name, g.name, g.camName);
     window.location.href = app.url;   // PCのソフトを起動
   });
 })();
